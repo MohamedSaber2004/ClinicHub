@@ -66,6 +66,11 @@
             public const string MarkRead = Base + "/notifications/{id:guid}/read";
         }
 
+        public static class Home
+        {
+            public const string Counters = Base + "/home/counters";
+        }
+
         public static class Clinics
         {
             public const string Search = Base + "/clinics/search";
