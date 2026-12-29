@@ -65,12 +65,14 @@ public class PaymobService : IPaymobService
     {
         var amountCents = (int)Math.Round(amount * 100);
         var walletIntegrationId = ResolveIntegrationId(_settings.WalletIntegrationId, _settings.IntegrationId, nameof(PaymobSettings.WalletIntegrationId));
+        var cardIntegrationId = ResolveIntegrationId(_settings.IntegrationId, _settings.WalletIntegrationId, nameof(PaymobSettings.IntegrationId));
+        var paymentMethods = new[] { cardIntegrationId, walletIntegrationId }.Distinct().ToArray();
 
         // 1. Try Intention API first (if wallet integration is supported by Intention microservice)
         try
         {
             var (clientSecret, intentionId) = await CreateIntentionAsync(
-                amountCents, currency, walletIntegrationId,
+                amountCents, currency, paymentMethods,
                 billing, walletPhoneNumber, cancellationToken, redirectionUrl);
 
             var redirectUrl = $"{BaseUrl}/unifiedcheckout/" +
@@ -263,11 +265,13 @@ public class PaymobService : IPaymobService
         string? redirectionUrl = null)
     {
         var amountCents = (int)Math.Round(amount * 100);
-        var integrationId = ResolveIntegrationId(_settings.IntegrationId, _settings.IntegrationId, nameof(PaymobSettings.IntegrationId));
+        var cardIntegrationId = ResolveIntegrationId(_settings.IntegrationId, _settings.IntegrationId, nameof(PaymobSettings.IntegrationId));
+        var walletIntegrationId = ResolveIntegrationId(_settings.WalletIntegrationId, _settings.IntegrationId, nameof(PaymobSettings.WalletIntegrationId));
+        var paymentMethods = new[] { cardIntegrationId, walletIntegrationId }.Distinct().ToArray();
 
         // Single API call: Create Intention (new unified flow)
         var (clientSecret, intentionId) = await CreateIntentionAsync(
-            amountCents, currency, integrationId,
+            amountCents, currency, paymentMethods,
             billing, billing.PhoneNumber ?? "", cancellationToken, redirectionUrl);
 
         // Build redirect URL using Public Key + Client Secret
@@ -290,7 +294,7 @@ public class PaymobService : IPaymobService
     private async Task<(string clientSecret, string intentionId)> CreateIntentionAsync(
         int amountCents,
         string currency,
-        int integrationId,
+        int[] paymentMethods,
         PaymentBillingData billing,
         string walletPhoneNumber,
         CancellationToken cancellationToken,
@@ -300,7 +304,7 @@ public class PaymobService : IPaymobService
         {
             amount = amountCents,
             currency = currency,
-            payment_methods = new[] { integrationId },
+            payment_methods = paymentMethods,
             items = new[]
             {
                 new
