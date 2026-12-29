@@ -362,8 +362,8 @@ public class PaymobService : IPaymobService
             // the IntegrationId must belong to the merchant owning SecretKey/PublicKey.
             // "Integration ID does not exist" almost always means the ID is from another
             // account, a typo, or the integration was deleted in the dashboard.
-            _logger.LogError("Paymob CreateIntention failed: integrationId={IntegrationId} status={Status} body={Body} amountCents={Amount} currency={Currency} secretPrefix={SecretPrefix} publicPrefix={PublicPrefix}",
-                integrationId, (int)response.StatusCode, responseBody, amountCents, currency, SafeKeyPrefix(_settings.SecretKey), SafeKeyPrefix(_settings.PublicKey));
+            _logger.LogError("Paymob CreateIntention failed: paymentMethods={PaymentMethods} status={Status} body={Body} amountCents={Amount} currency={Currency} secretPrefix={SecretPrefix} publicPrefix={PublicPrefix}",
+                string.Join(",", paymentMethods), (int)response.StatusCode, responseBody, amountCents, currency, SafeKeyPrefix(_settings.SecretKey), SafeKeyPrefix(_settings.PublicKey));
             // Surface Paymob's detail when available (e.g., 'Integration ID does not exist')
             var detail = TryExtractDetail(responseBody);
             throw new BadRequestException(
