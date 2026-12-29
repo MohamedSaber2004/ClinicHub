@@ -1,4 +1,5 @@
 using ClinicHub.Application.Common.Interfaces;
+using ClinicHub.Application.Common.Models;
 using ClinicHub.Application.Common.Options;
 using ClinicHub.Domain.Entities;
 using ClinicHub.Domain.Enums;
@@ -87,25 +88,76 @@ namespace ClinicHub.Infrastructure.Services
 
         public async Task SendToDeviceAsync(string deviceToken, NotificationPayload payload, DevicePlatform platform)
         {
-            var hasValidLink = !string.IsNullOrWhiteSpace(payload.Link) &&
-                               Uri.TryCreate(payload.Link, UriKind.Absolute, out var linkUri) &&
+            var message = BuildMessage(deviceToken, payload.Title, payload.Body, payload.Data, payload.Link, payload.Badge);
+
+            await FirebaseMessaging.DefaultInstance.SendAsync(message);
+        }
+
+        public async Task<PushSendReport> SendToDeviceWithReportAsync(string deviceToken, NotificationPayload payload, DevicePlatform platform)
+        {
+            try
+            {
+                var message = BuildMessage(deviceToken, payload.Title, payload.Body, payload.Data, payload.Link, payload.Badge);
+                var messageId = await FirebaseMessaging.DefaultInstance.SendAsync(message);
+
+                return new PushSendReport { Success = true, MessageId = messageId };
+            }
+            catch (FirebaseMessagingException ex) when (ex.MessagingErrorCode == MessagingErrorCode.Unregistered ||
+                ex.MessagingErrorCode == MessagingErrorCode.SenderIdMismatch)
+            {
+                var token = await _tokenRepository.GetByTokenAsync(deviceToken);
+                if (token is not null)
+                    _tokenRepository.Delete(token);
+
+                return new PushSendReport { Success = false, ErrorCode = ex.MessagingErrorCode.ToString(), Error = ex.Message };
+            }
+            catch (FirebaseMessagingException ex)
+            {
+                return new PushSendReport
+                {
+                    Success = false,
+                    ErrorCode = ex.MessagingErrorCode.ToString(),
+                    Error = ex.Message
+                };
+            }
+            catch (Exception ex)
+            {
+                return new PushSendReport
+                {
+                    Success = false,
+                    ErrorCode = ex.GetType().Name,
+                    Error = ex.Message
+                };
+            }
+        }
+
+        private FirebaseAdmin.Messaging.Message BuildMessage(
+            string deviceToken,
+            string title,
+            string body,
+            Dictionary<string, string> data,
+            string? link,
+            int? badge)
+        {
+            var hasValidLink = !string.IsNullOrWhiteSpace(link) &&
+                               Uri.TryCreate(link, UriKind.Absolute, out var linkUri) &&
                                linkUri.Scheme is "https" or "http";
 
-            var message = new FirebaseAdmin.Messaging.Message
+            return new FirebaseAdmin.Messaging.Message
             {
                 Token = deviceToken,
-                Data = payload.Data,
+                Data = data,
                 Notification = new FirebaseAdmin.Messaging.Notification
                 {
-                    Title = payload.Title,
-                    Body = payload.Body
+                    Title = title,
+                    Body = body
                 },
                 Apns = new ApnsConfig
                 {
                     Aps = new Aps
                     {
                         Sound = _settings.Ios?.Sound ?? "default",
-                        Badge = _settings.Ios?.Badge ?? 1,
+                        Badge = badge ?? _settings.Ios?.Badge ?? 1,
                         ContentAvailable = true,
                         Category = _settings.Ios?.Category
                     }
@@ -127,24 +179,22 @@ namespace ClinicHub.Infrastructure.Services
                     {
                         Notification = new WebpushNotification
                         {
-                            Title = payload.Title,
-                            Body = payload.Body,
+                            Title = title,
+                            Body = body,
                             //Icon = _settings.Web?.Icon ?? "/notification_logo.png"
                         },
-                        FcmOptions = new WebpushFcmOptions { Link = payload.Link! }
+                        FcmOptions = new WebpushFcmOptions { Link = link! }
                     }
                     : new WebpushConfig
                     {
                         Notification = new WebpushNotification
                         {
-                            Title = payload.Title,
-                            Body = payload.Body,
+                            Title = title,
+                            Body = body,
                             //Icon = _settings.Web?.Icon ?? "/notification_logo.png"
                         }
                     }
             };
-
-            await FirebaseMessaging.DefaultInstance.SendAsync(message);
         }
 
         public async Task RegisterTokenAsync(Guid userId, string token, DevicePlatform platform)
@@ -180,6 +230,42 @@ namespace ClinicHub.Infrastructure.Services
             {
                 _tokenRepository.Delete(existing);
                 await _unitOfWork.SaveChangesAsync();
+            }
+        }
+
+        public async Task SendBadgeUpdateAsync(Guid userId, int badgeCount)
+        {
+            var iosTokens = await _tokenRepository.GetUserTokensByPlatformAsync(userId, DevicePlatform.iOS);
+            if (iosTokens.Count == 0) return;
+
+            foreach (var token in iosTokens)
+            {
+                try
+                {
+                    var message = new FirebaseAdmin.Messaging.Message
+                    {
+                        Token = token.Token,
+                        Apns = new ApnsConfig
+                        {
+                            Aps = new Aps
+                            {
+                                Badge = badgeCount,
+                                ContentAvailable = true
+                            }
+                        }
+                    };
+
+                    await FirebaseMessaging.DefaultInstance.SendAsync(message);
+                }
+                catch (FirebaseMessagingException ex) when (ex.MessagingErrorCode == MessagingErrorCode.Unregistered ||
+                    ex.MessagingErrorCode == MessagingErrorCode.SenderIdMismatch)
+                {
+                    _tokenRepository.Delete(token);
+                }
+                catch (Exception)
+                {
+                    // Ignore transient failure for silent badge updates
+                }
             }
         }
     }
