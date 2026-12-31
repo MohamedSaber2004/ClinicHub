@@ -9,6 +9,8 @@ namespace ClinicHub.Application.Features.Subscriptions.DTOs
         public string? ClinicName { get; set; }
         public Guid PlanId { get; set; }
         public string? PlanName { get; set; }
+        public int? MaxDoctors { get; set; }
+        public int? MaxStaff { get; set; }
         public SubscriptionPlan Period { get; set; }
         public DateTime StartDate { get; set; }
         public DateTime EndDate { get; set; }
