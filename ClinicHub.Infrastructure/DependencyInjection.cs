@@ -213,59 +213,6 @@ namespace ClinicHub.Infrastructure
                 options.TokenValidationParameters = tokenValidationParameters;
                 options.Events = new JwtBearerEvents
                 {
-                    OnAuthenticationFailed = context =>
-                    {
-                        var logger = context.HttpContext.RequestServices
-                            .GetService<Microsoft.Extensions.Logging.ILoggerFactory>()
-                            ?.CreateLogger("JwtBearerEvents");
-                        logger?.LogWarning(context.Exception, "JWT authentication failed: {Message}", context.Exception.Message);
-                        context.Response.Headers["X-Auth-Fail-Reason"] = context.Exception.GetType().Name;
-                        return Task.CompletedTask;
-                    },
-                    OnTokenValidated = async context =>
-                    {
-                        var logger = context.HttpContext.RequestServices
-                            .GetService<Microsoft.Extensions.Logging.ILoggerFactory>()
-                            ?.CreateLogger("JwtBearerEvents");
-
-                        var userId = context.Principal?.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value
-                                     ?? context.Principal?.FindFirst("sub")?.Value
-                                     ?? context.Principal?.FindFirst("nameid")?.Value
-                                     ?? context.Principal?.FindFirst("uid")?.Value;
-
-                        if (string.IsNullOrWhiteSpace(userId))
-                        {
-                            logger?.LogWarning("JWT validation failed: user identifier claim is missing.");
-                            context.Response.Headers["X-Auth-Fail-Reason"] = "missing_uid";
-                            context.Fail("User identifier claim is missing.");
-                            return;
-                        }
-
-                        var userManager = context.HttpContext.RequestServices.GetRequiredService<UserManager<ApplicationUser>>();
-                        var user = await userManager.FindByIdAsync(userId);
-                        if (user == null)
-                        {
-                            logger?.LogWarning("JWT validation failed for user {UserId}: user not found.", userId);
-                            context.Response.Headers["X-Auth-Fail-Reason"] = "user_not_found";
-                            context.Fail("User account not found.");
-                            return;
-                        }
-
-                        if (user.IsDeleted)
-                        {
-                            logger?.LogWarning("JWT validation failed for user {UserId}: user is deleted.", userId);
-                            context.Response.Headers["X-Auth-Fail-Reason"] = "user_deleted";
-                            context.Fail("User account is deleted.");
-                            return;
-                        }
-
-                        if (!user.IsActive)
-                        {
-                            logger?.LogWarning("JWT validation failed for user {UserId}: user is inactive.", userId);
-                            context.Response.Headers["X-Auth-Fail-Reason"] = "user_inactive";
-                            context.Fail("User account is inactive.");
-                        }
-                    },
                     OnChallenge = context =>
                     {
                         context.HandleResponse();
