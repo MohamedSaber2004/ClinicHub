@@ -213,6 +213,15 @@ namespace ClinicHub.Infrastructure
                 options.TokenValidationParameters = tokenValidationParameters;
                 options.Events = new JwtBearerEvents
                 {
+                    OnAuthenticationFailed = context =>
+                    {
+                        var logger = context.HttpContext.RequestServices
+                            .GetService<Microsoft.Extensions.Logging.ILoggerFactory>()
+                            ?.CreateLogger("JwtBearerEvents");
+                        logger?.LogWarning(context.Exception, "JWT authentication failed: {Message}", context.Exception.Message);
+                        context.Response.Headers["X-Auth-Fail-Reason"] = context.Exception.GetType().Name;
+                        return Task.CompletedTask;
+                    },
                     OnTokenValidated = async context =>
                     {
                         var logger = context.HttpContext.RequestServices
