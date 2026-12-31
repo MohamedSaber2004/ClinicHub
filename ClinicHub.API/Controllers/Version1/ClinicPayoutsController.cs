@@ -1,6 +1,7 @@
 using Asp.Versioning;
 using ClinicHub.API.Filters;
 using ClinicHub.API.Routes;
+using ClinicHub.Application.Features.ClinicPayouts.Commands.RequestClinicPayout;
 using ClinicHub.Application.Features.ClinicPayouts.Commands.UpsertClinicPayoutAccount;
 using ClinicHub.Application.Features.ClinicPayouts.Queries.GetClinicPayoutAccount;
 using ClinicHub.Application.Features.ClinicPayouts.Queries.GetClinicPayoutHistory;
@@ -57,6 +58,17 @@ public class ClinicPayoutsController : BaseApiController
     public async Task<IActionResult> GetPayoutHistory([FromQuery] GetClinicPayoutHistoryQuery query, CancellationToken ct)
     {
         var result = await _mediator.Send(query, ct);
+        return Ok(result);
+    }
+
+    [HttpPost]
+    [Route(ApiRoutes.ClinicPayouts.Request)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> RequestPayout([FromBody] RequestClinicPayoutCommand command, CancellationToken ct)
+    {
+        var result = await _mediator.Send(command, ct);
         return Ok(result);
     }
 }

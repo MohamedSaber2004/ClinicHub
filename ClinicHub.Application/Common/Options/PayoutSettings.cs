@@ -24,4 +24,10 @@ public class PayoutSettings
     public bool RequireTwoManApproval { get; set; } = true;
     public bool AutoExecute { get; set; }
     public int MaxRetriesPerItem { get; set; } = 2;
+
+    /// <summary>Fixed EGP fee charged when a clinic requests an instant payout.</summary>
+    public decimal InstantPayoutFixedFee { get; set; } = 170m;
+
+    /// <summary>Percentage fee charged on top of the fixed fee for instant payouts.</summary>
+    public decimal InstantPayoutFeePercent { get; set; } = 5m;
 }

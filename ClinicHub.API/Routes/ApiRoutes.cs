@@ -331,6 +331,7 @@ namespace ClinicHub.API.Routes
             public const string Account = Base + "/clinic/payout-account";
             public const string Summary = Base + "/clinic/payouts/summary";
             public const string History = Base + "/clinic/payouts/history";
+            public const string Request = Base + "/clinic/payouts/request";
         }
 
         public static class AdminPayouts

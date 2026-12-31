@@ -23,6 +23,9 @@ public class PayoutItem : BaseEntity<Guid>, IClinicScopedEntity
     public ClinicPayoutAccount PayoutAccount { get; private set; } = null!;
 
     public decimal Amount { get; private set; }
+    public PayoutType PayoutType { get; private set; } = PayoutType.Standard;
+    public decimal FeeAmount { get; private set; }
+    public decimal NetAmount { get; private set; }
     public string Currency { get; private set; } = "EGP";
     public PayoutItemStatus Status { get; private set; } = PayoutItemStatus.Pending;
 
@@ -44,7 +47,10 @@ public class PayoutItem : BaseEntity<Guid>, IClinicScopedEntity
         Guid payoutAccountId,
         decimal amount,
         string currency,
-        Guid? id = null)
+        Guid? id = null,
+        PayoutType payoutType = PayoutType.Standard,
+        decimal feeAmount = 0m,
+        decimal? netAmount = null)
     {
         // Ledger rows are reserved by item id, so the id has to exist before the item does.
         if (id.HasValue)
@@ -54,6 +60,9 @@ public class PayoutItem : BaseEntity<Guid>, IClinicScopedEntity
         ClinicId = clinicId;
         PayoutAccountId = payoutAccountId;
         Amount = amount;
+        PayoutType = payoutType;
+        FeeAmount = feeAmount;
+        NetAmount = netAmount ?? (amount - feeAmount);
         Currency = string.IsNullOrWhiteSpace(currency) ? "EGP" : currency;
     }
 

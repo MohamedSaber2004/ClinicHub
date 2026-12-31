@@ -12,6 +12,9 @@ public class PayoutItemConfiguration : IEntityTypeConfiguration<PayoutItem>
 
         builder.HasKey(i => i.Id);
         builder.Property(i => i.Amount).IsRequired().HasColumnType("decimal(18,2)");
+        builder.Property(i => i.PayoutType).IsRequired().HasConversion<int>().HasDefaultValue(ClinicHub.Domain.Enums.PayoutType.Standard);
+        builder.Property(i => i.FeeAmount).IsRequired().HasColumnType("decimal(18,2)").HasDefaultValue(0m);
+        builder.Property(i => i.NetAmount).IsRequired().HasColumnType("decimal(18,2)").HasDefaultValue(0m);
         builder.Property(i => i.Currency).IsRequired().HasMaxLength(3);
         builder.Property(i => i.Status).IsRequired().HasConversion<int>();
         builder.Property(i => i.PaymobTransactionId).HasMaxLength(50);

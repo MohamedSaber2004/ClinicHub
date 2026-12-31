@@ -53,9 +53,12 @@ public class PayoutBatch : BaseEntity<Guid>
         Guid payoutAccountId,
         decimal amount,
         string currency,
-        Guid itemId)
+        Guid itemId,
+        PayoutType payoutType = PayoutType.Standard,
+        decimal feeAmount = 0m,
+        decimal? netAmount = null)
     {
-        var item = new PayoutItem(Id, clinicId, payoutAccountId, amount, currency, itemId);
+        var item = new PayoutItem(Id, clinicId, payoutAccountId, amount, currency, itemId, payoutType, feeAmount, netAmount);
         _items.Add(item);
         RecalculateTotals();
         return item;
