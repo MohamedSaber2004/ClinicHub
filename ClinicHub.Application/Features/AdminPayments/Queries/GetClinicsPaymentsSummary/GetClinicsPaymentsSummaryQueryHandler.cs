@@ -59,11 +59,15 @@ public class GetClinicsPaymentsSummaryQueryHandler
                 g => g.Key,
                 g =>
                 {
+                    var appointments = g.Where(x => x.Type == PaymentType.Appointment).ToList();
                     var (fees, net) = PaymentRevenueResolver.SumResolved(
-                        g.Where(x => x.Type == PaymentType.Appointment)
-                            .Select(x => (x.Amount, x.RefundedAmount, x.PlatformFeeAmount, x.ClinicNetAmount)),
+                        appointments.Select(x => (x.Amount, x.RefundedAmount, x.PlatformFeeAmount, x.ClinicNetAmount)),
                         percent);
-                    return (Count: g.Count(), Gross: g.Sum(x => x.Amount - x.RefundedAmount), Fees: fees, Net: net);
+                    return (
+                        Count: appointments.Count,
+                        Gross: appointments.Sum(x => x.Amount - x.RefundedAmount),
+                        Fees: fees,
+                        Net: net);
                 });
 
         var pageNumber = request.PageNumber < 1 ? PagginatedResult<ClinicPaymentsSummaryDto>.DefaultPageNumber : request.PageNumber;
