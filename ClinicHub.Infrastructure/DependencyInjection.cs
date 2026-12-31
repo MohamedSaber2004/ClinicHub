@@ -212,6 +212,24 @@ namespace ClinicHub.Infrastructure
                 options.TokenValidationParameters = tokenValidationParameters;
                 options.Events = new JwtBearerEvents
                 {
+                    OnTokenValidated = async context =>
+                    {
+                        var userId = context.Principal?.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value
+                                     ?? context.Principal?.FindFirst("sub")?.Value;
+
+                        if (string.IsNullOrWhiteSpace(userId))
+                        {
+                            context.Fail("User identifier claim is missing.");
+                            return;
+                        }
+
+                        var userManager = context.HttpContext.RequestServices.GetRequiredService<UserManager<ApplicationUser>>();
+                        var user = await userManager.FindByIdAsync(userId);
+                        if (user == null || user.IsDeleted || !user.IsActive)
+                        {
+                            context.Fail("User account is deleted or inactive.");
+                        }
+                    },
                     OnChallenge = context =>
                     {
                         context.HandleResponse();
