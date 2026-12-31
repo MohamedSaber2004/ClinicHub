@@ -83,10 +83,12 @@ public class DisbursePayoutItemCommandHandler
         if (!TryReadDestination(item.PayoutAccount, out var accountNumber, out var nationalId, out var destinationError))
             return await RejectAsync(item, destinationError, cancellationToken);
 
+        var disbursementAmount = item.NetAmount > 0 ? item.NetAmount : item.Amount;
+
         var result = await _payoutService.DisburseBankAsync(new PayoutBankDisbursementRequest
         {
             FullName = item.PayoutAccount.HolderName,
-            Amount = item.Amount,
+            Amount = disbursementAmount,
             BankCardNumber = accountNumber,
             BankCode = item.PayoutAccount.BankCode,
             BankTransactionType = item.PayoutAccount.BankTransactionType,
