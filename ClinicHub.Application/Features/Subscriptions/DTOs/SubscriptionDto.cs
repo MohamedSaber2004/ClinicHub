@@ -1,4 +1,4 @@
-﻿using ClinicHub.Domain.Enums;
+using ClinicHub.Domain.Enums;
 
 namespace ClinicHub.Application.Features.Subscriptions.DTOs
 {
