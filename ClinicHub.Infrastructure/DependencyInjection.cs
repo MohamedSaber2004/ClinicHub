@@ -215,7 +215,9 @@ namespace ClinicHub.Infrastructure
                     OnTokenValidated = async context =>
                     {
                         var userId = context.Principal?.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value
-                                     ?? context.Principal?.FindFirst("sub")?.Value;
+                                     ?? context.Principal?.FindFirst("sub")?.Value
+                                     ?? context.Principal?.FindFirst("nameid")?.Value
+                                     ?? context.Principal?.FindFirst("uid")?.Value;
 
                         if (string.IsNullOrWhiteSpace(userId))
                         {
