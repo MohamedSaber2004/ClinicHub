@@ -2074,6 +2074,11 @@ namespace ClinicHub.Persistence.Migrations
                         .HasMaxLength(40)
                         .HasColumnType("nvarchar(40)");
 
+                    b.Property<decimal>("FeeAmount")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("decimal(18,2)")
+                        .HasDefaultValue(0m);
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
@@ -2087,6 +2092,11 @@ namespace ClinicHub.Persistence.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
 
+                    b.Property<decimal>("NetAmount")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("decimal(18,2)")
+                        .HasDefaultValue(0m);
+
                     b.Property<string>("PaymobStatusCode")
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
@@ -2097,6 +2107,11 @@ namespace ClinicHub.Persistence.Migrations
 
                     b.Property<Guid>("PayoutAccountId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("PayoutType")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0);
 
                     b.Property<DateTime?>("SentAt")
                         .HasColumnType("datetime2");
