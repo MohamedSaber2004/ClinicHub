@@ -213,34 +213,6 @@ namespace ClinicHub.Infrastructure
                 options.TokenValidationParameters = tokenValidationParameters;
                 options.Events = new JwtBearerEvents
                 {
-                    OnTokenValidated = async context =>
-                    {
-                        var logger = context.HttpContext.RequestServices
-                            .GetService<ILoggerFactory>()
-                            ?.CreateLogger("JwtBearerEvents");
-
-                        var userId = context.Principal?.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value
-                                     ?? context.Principal?.FindFirst("sub")?.Value
-                                     ?? context.Principal?.FindFirst("nameid")?.Value
-                                     ?? context.Principal?.FindFirst("uid")?.Value;
-
-                        if (string.IsNullOrWhiteSpace(userId))
-                        {
-                            logger?.LogWarning("JWT validation failed: user identifier claim is missing.");
-                            context.Fail("User identifier claim is missing.");
-                            return;
-                        }
-
-                        var userManager = context.HttpContext.RequestServices.GetRequiredService<UserManager<ApplicationUser>>();
-                        var user = await userManager.FindByIdAsync(userId);
-                        if (user == null || user.IsDeleted || !user.IsActive)
-                        {
-                            logger?.LogWarning(
-                                "JWT validation failed for user {UserId}: found={Found}, isDeleted={IsDeleted}, isActive={IsActive}",
-                                userId, user != null, user?.IsDeleted, user?.IsActive);
-                            context.Fail("User account is deleted or inactive.");
-                        }
-                    },
                     OnChallenge = context =>
                     {
                         context.HandleResponse();

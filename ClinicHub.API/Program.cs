@@ -327,6 +327,36 @@ namespace ClinicHub.API
                 app.UseRouting();
                 app.UseCors("CorsPolicy");
                 app.UseAuthentication();
+                app.Use(async (context, next) =>
+                {
+                    if (context.User.Identity?.IsAuthenticated == true)
+                    {
+                        var userId = context.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value
+                                     ?? context.User.FindFirst("sub")?.Value;
+
+                        if (!string.IsNullOrWhiteSpace(userId))
+                        {
+                            var userManager = context.RequestServices.GetRequiredService<Microsoft.AspNetCore.Identity.UserManager<ClinicHub.Domain.Entities.ApplicationUser>>();
+                            var user = await userManager.FindByIdAsync(userId);
+                            if (user == null || user.IsDeleted || !user.IsActive)
+                            {
+                                context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                                context.Response.ContentType = "application/json; charset=utf-8";
+                                await context.Response.WriteAsync(System.Text.Json.JsonSerializer.Serialize(new
+                                {
+                                    success = false,
+                                    errors = new Dictionary<string, string[]>(),
+                                    data = (object?)null,
+                                    message = "تم حذف أو تعطيل هذا الحساب",
+                                    statusCode = 401
+                                }));
+                                return;
+                            }
+                        }
+                    }
+
+                    await next();
+                });
                 app.UseAuthorization();
 
                 // Hangfire dashboard — localhost-only in Development, SuperAdmin JWT otherwise
