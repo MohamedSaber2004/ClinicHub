@@ -102,7 +102,7 @@ public class RequestClinicPayoutCommandHandler
         {
             ItemId = item.Id,
             BatchId = batch.Id,
-            BatchCode = batch.BatchCode,
+            BatchCode = batch.Code,
             Amount = item.Amount,
             FeeAmount = item.FeeAmount,
             NetAmount = item.NetAmount,
