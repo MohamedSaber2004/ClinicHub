@@ -46,7 +46,9 @@ namespace ClinicHub.Application.Features.Users.Queries.GetUserAdminOverview
                     a.StartTime,
                     a.Status,
                     DoctorName = a.Doctor.User.FullName,
-                    Specialty = a.Doctor.Specialization.Name
+                    Specialty = !string.IsNullOrWhiteSpace(a.Doctor.Specialization.ArName)
+                        ? a.Doctor.Specialization.ArName
+                        : a.Doctor.Specialization.Name
                 })
                 .ToListAsync(cancellationToken);
 
