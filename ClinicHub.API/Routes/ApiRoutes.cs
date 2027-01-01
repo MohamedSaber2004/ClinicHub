@@ -61,6 +61,7 @@ namespace ClinicHub.API.Routes
         {
             public const string GetAllPagginated = Base + "/notifications/pagginated";
             public const string GetCount = Base + "/notifications/count";
+            public const string MarkAsRead = Base + "/notifications/{id:guid}/read";
         }
 
         public static class Clinics
