@@ -77,7 +77,7 @@ public class GetMyAdsQueryHandler : IRequestHandler<GetMyAdsQuery, List<AdDto>>
                         var orderStatus = await _paymobService.GetOrderPaymentStatusAsync(payment.PaymobOrderId, cancellationToken);
                         if (orderStatus.Found && orderStatus.Paid)
                         {
-                            payment.MarkAsPaid(orderStatus.TransactionId ?? payment.PaymobTransactionId ?? string.Empty);
+                            payment.MarkAsPaid(payment.PaymobTransactionId ?? payment.PaymobOrderId ?? string.Empty, payment.PaymentMethod);
                             _unitOfWork.PaymentRepository.Update(payment);
                             ad.Activate(DateTime.Now, ad.DurationDays);
                             adRepo.Update(ad);
