@@ -1,4 +1,4 @@
-﻿using System.Reflection;
+using System.Reflection;
 using ClinicHub.Application.Common.Interfaces;
 using ClinicHub.Domain.Common;
 using ClinicHub.Domain.Common.Interfaces;
@@ -124,18 +124,18 @@ namespace ClinicHub.Persistence
                 switch (entry.State)
                 {
                     case EntityState.Added:
-                        user.CreatedAt = DateTime.Now;
+                        user.CreatedAt = EgyptTime.Now;
                         user.CreatedBy = userId;
                         user.IsActive = true;
                         break;
                     case EntityState.Modified:
-                        user.UpdatedAt = DateTime.Now;
+                        user.UpdatedAt = EgyptTime.Now;
                         user.UpdatedBy = userId;
                         break;
                     case EntityState.Deleted:
                         entry.State = EntityState.Modified;
                         user.IsDeleted = true;
-                        user.DeletedAt = DateTime.Now;
+                        user.DeletedAt = EgyptTime.Now;
                         user.DeletedBy = userId;
                         user.IsActive = false;
                         break;

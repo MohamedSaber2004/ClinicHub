@@ -1,3 +1,4 @@
+using ClinicHub.Domain.Common;
 using ClinicHub.Application.Common.Exceptions;
 using ClinicHub.Application.Common.Interfaces;
 using ClinicHub.Application.Common.Options;
@@ -62,7 +63,7 @@ public class CreatePayoutBatchCommandHandler
         var batch = PayoutBatch.Create(
             await NextCodeAsync(cancellationToken),
             await PeriodFromAsync(cancellationToken),
-            DateTime.Now,
+            EgyptTime.Now,
             actorId);
 
         foreach (var clinic in eligible)
@@ -96,7 +97,7 @@ public class CreatePayoutBatchCommandHandler
 
     private async Task<string> NextCodeAsync(CancellationToken cancellationToken)
     {
-        var today = DateTime.Now.Date;
+        var today = EgyptTime.Now.Date;
         var sequence = await _unitOfWork.GetRepository<PayoutBatch, Guid>()
             .GetAllAsync(b => b.CreatedAt >= today)
             .CountAsync(cancellationToken) + 1;
@@ -115,5 +116,5 @@ public class CreatePayoutBatchCommandHandler
         return lastCompleted?.PeriodTo ?? todayMinus(_payoutSettings.RefundHoldDays);
     }
 
-    private static DateTime todayMinus(int days) => DateTime.Now.Date.AddDays(-days);
+    private static DateTime todayMinus(int days) => EgyptTime.Now.Date.AddDays(-days);
 }

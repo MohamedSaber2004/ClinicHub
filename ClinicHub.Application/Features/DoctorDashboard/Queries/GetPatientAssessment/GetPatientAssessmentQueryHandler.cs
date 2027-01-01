@@ -1,4 +1,5 @@
-﻿using ClinicHub.Application.Common.Interfaces;
+using ClinicHub.Domain.Common;
+using ClinicHub.Application.Common.Interfaces;
 using ClinicHub.Application.Features.DoctorDashboard.DTOs;
 using ClinicHub.Domain.Entities;
 using ClinicHub.Infrastructure.UnitOfWork.Interfaces;
@@ -91,7 +92,7 @@ namespace ClinicHub.Application.Features.DoctorDashboard.Queries.GetPatientAsses
             int? age = null;
             if (user?.BirthDate.HasValue == true)
             {
-                var today = DateTime.Today;
+                var today = EgyptTime.Today;
                 var bDate = user.BirthDate.Value;
                 age = today.Year - bDate.Year;
                 if (bDate.Date > today.AddYears(-age.Value)) age--;
@@ -110,7 +111,7 @@ namespace ClinicHub.Application.Features.DoctorDashboard.Queries.GetPatientAsses
                 DoctorId = doctor?.Id,
                 ClinicId = doctor?.ClinicId ?? latestAppointment?.ClinicId,
                 AppointmentId = latestAppointment?.Id,
-                AssessmentDate = DateTime.Today.ToString("yyyy-MM-dd"),
+                AssessmentDate = EgyptTime.Today.ToString("yyyy-MM-dd"),
                 PatientName = patientName,
                 Age = age,
                 Gender = gender,

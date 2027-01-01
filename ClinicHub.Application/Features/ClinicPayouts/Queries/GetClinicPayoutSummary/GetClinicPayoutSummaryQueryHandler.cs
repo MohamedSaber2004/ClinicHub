@@ -1,3 +1,4 @@
+using ClinicHub.Domain.Common;
 using ClinicHub.Application.Common.Exceptions;
 using ClinicHub.Application.Common.Interfaces;
 using ClinicHub.Application.Common.Options;
@@ -41,7 +42,7 @@ public class GetClinicPayoutSummaryQueryHandler
             .Select(e => new { e.Type, e.Status, e.Amount, e.AvailableAt })
             .ToListAsync(cancellationToken);
 
-        var now = DateTime.Now;
+        var now = EgyptTime.Now;
 
         var accountStatus = await _unitOfWork.GetRepository<ClinicPayoutAccount, Guid>()
             .GetAllAsync(a => a.ClinicId == clinicId)

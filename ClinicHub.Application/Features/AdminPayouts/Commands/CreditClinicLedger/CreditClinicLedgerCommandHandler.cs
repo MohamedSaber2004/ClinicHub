@@ -1,3 +1,4 @@
+using ClinicHub.Domain.Common;
 using ClinicHub.Application.Common.Exceptions;
 using ClinicHub.Application.Features.AdminPayouts.DTOs;
 using ClinicHub.Application.Localization;
@@ -32,7 +33,7 @@ public class CreditClinicLedgerCommandHandler
         await repository.AddAsync(entry);
         await _unitOfWork.SaveChangesAsync();
 
-        var now = DateTime.Now;
+        var now = EgyptTime.Now;
         var available = await repository
             .GetAllAsync(e => e.ClinicId == clinic.Id
                 && e.Status == LedgerEntryStatus.Available

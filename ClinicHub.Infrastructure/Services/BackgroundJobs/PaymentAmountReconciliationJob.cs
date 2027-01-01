@@ -1,3 +1,4 @@
+using ClinicHub.Domain.Common;
 using ClinicHub.Application.Common;
 using ClinicHub.Application.Common.Interfaces;
 using ClinicHub.Domain.Entities;
@@ -33,7 +34,7 @@ public class PaymentAmountReconciliationJob
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
         var paymob = scope.ServiceProvider.GetRequiredService<IPaymobService>();
 
-        var cutoff = DateTime.Now.Subtract(LookbackWindow);
+        var cutoff = EgyptTime.Now.Subtract(LookbackWindow);
 
         var payments = await unitOfWork.PaymentRepository
             .GetAllAsync(p => p.Type == PaymentType.Appointment

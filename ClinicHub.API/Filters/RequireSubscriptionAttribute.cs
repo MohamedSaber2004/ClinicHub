@@ -1,4 +1,5 @@
-﻿using ClinicHub.Application.Common.Interfaces;
+using ClinicHub.Domain.Common;
+using ClinicHub.Application.Common.Interfaces;
 using ClinicHub.Application.Common.Models;
 using ClinicHub.Application.Localization;
 using ClinicHub.Domain.Entities;
@@ -32,7 +33,7 @@ namespace ClinicHub.API.Filters
             var hasActive = await unitOfWork.GetRepository<Subscription, Guid>()
                 .ExistsAsync(s => s.ClinicId == currentUserService.CurrentClinicId.Value
                     && s.Status == SubscriptionStatus.Active
-                    && s.EndDate > DateTime.Now);
+                    && s.EndDate > EgyptTime.Now);
 
             if (!hasActive)
             {

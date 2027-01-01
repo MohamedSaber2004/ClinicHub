@@ -1,4 +1,5 @@
-﻿using ClinicHub.Application.Common.Exceptions;
+using ClinicHub.Domain.Common;
+using ClinicHub.Application.Common.Exceptions;
 using ClinicHub.Application.Common.Interfaces;
 using ClinicHub.Application.Features.Payment.DTOs;
 using ClinicHub.Application.Localization;
@@ -73,7 +74,7 @@ namespace ClinicHub.Application.Features.Payment.Commands.VerifyBookingPayment
                 await _unitOfWork.SaveChangesAsync();
 
                 var response = BuildResponse(payment, appointment);
-                response.CompletedAt = DateTime.Now;
+                response.CompletedAt = EgyptTime.Now;
                 return response;
             }
 

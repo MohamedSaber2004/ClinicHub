@@ -1,3 +1,4 @@
+using ClinicHub.Domain.Common;
 using ClinicHub.Application.Common.Exceptions;
 using ClinicHub.Application.Common.Interfaces;
 using ClinicHub.Application.Localization;
@@ -34,7 +35,7 @@ namespace ClinicHub.Application.Features.StaffDashboard.Commands.StaffCompleteAp
                 throw new BadRequestException(LocalizationKeys.AppointmentMessages.CannotRespondAppointment.Value);
 
             // Complete is only allowed after the appointment date and time have passed.
-            if (appointment.AppointmentDate.Add(appointment.EndTime) > DateTime.Now)
+            if (appointment.AppointmentDate.Add(appointment.EndTime) > EgyptTime.Now)
                 throw new BadRequestException(LocalizationKeys.AppointmentMessages.CannotCompleteBeforeTime.Value);
 
             appointment.Complete();

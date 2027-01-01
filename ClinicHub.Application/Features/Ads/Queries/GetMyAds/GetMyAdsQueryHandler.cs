@@ -1,3 +1,4 @@
+using ClinicHub.Domain.Common;
 using ClinicHub.Application.Common.Interfaces;
 using ClinicHub.Application.Features.Ads.DTOs;
 using ClinicHub.Domain.Entities;
@@ -62,7 +63,7 @@ public class GetMyAdsQueryHandler : IRequestHandler<GetMyAdsQuery, List<AdDto>>
 
                 if (payment.Status == PaymentStatus.Paid)
                 {
-                    ad.Activate(DateTime.Now, ad.DurationDays);
+                    ad.Activate(EgyptTime.Now, ad.DurationDays);
                     adRepo.Update(ad);
                     await _jobScheduler.ScheduleAdExpirationAsync(ad.Id, ad.EndDate);
                     changed = true;
@@ -79,7 +80,7 @@ public class GetMyAdsQueryHandler : IRequestHandler<GetMyAdsQuery, List<AdDto>>
                         {
                             payment.MarkAsPaid(payment.PaymobTransactionId ?? payment.PaymobOrderId ?? string.Empty, payment.PaymentMethod);
                             _unitOfWork.PaymentRepository.Update(payment);
-                            ad.Activate(DateTime.Now, ad.DurationDays);
+                            ad.Activate(EgyptTime.Now, ad.DurationDays);
                             adRepo.Update(ad);
                             await _jobScheduler.ScheduleAdExpirationAsync(ad.Id, ad.EndDate);
                             changed = true;

@@ -1,3 +1,4 @@
+using ClinicHub.Domain.Common;
 using AutoMapper;
 using ClinicHub.Application.Common.Interfaces;
 using ClinicHub.Application.Features.Appointments.DTOs;
@@ -30,7 +31,7 @@ namespace ClinicHub.Application.Features.DoctorDashboard.Queries.GetDoctorDashbo
             if (doctor == null)
                 return new DoctorDashboardStatsDto();
 
-            var todayStart = DateTime.Today;
+            var todayStart = EgyptTime.Today;
             var todayEnd = todayStart.AddDays(1);
 
             var weekStart = todayStart.AddDays(-(int)todayStart.DayOfWeek + (int)DayOfWeek.Saturday);

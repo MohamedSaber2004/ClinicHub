@@ -1,4 +1,5 @@
-﻿using AutoMapper;
+using ClinicHub.Domain.Common;
+using AutoMapper;
 using ClinicHub.Application.Common.Exceptions;
 using ClinicHub.Application.Common.Interfaces;
 using ClinicHub.Application.Features.Subscriptions.DTOs;
@@ -53,7 +54,7 @@ namespace ClinicHub.Application.Features.Subscriptions.Commands.CreateSubscripti
                 EndDate = request.EndDate,
                 Amount = request.Amount,
                 Status = SubscriptionStatus.Active,
-                PaidAt = DateTime.Now,
+                PaidAt = EgyptTime.Now,
                 PaymentId = request.PaymentId,
                 Notes = request.Notes
             };

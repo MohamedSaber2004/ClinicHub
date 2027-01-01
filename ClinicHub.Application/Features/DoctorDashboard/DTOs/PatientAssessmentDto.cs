@@ -1,4 +1,5 @@
-﻿using ClinicHub.Domain.Enums;
+using ClinicHub.Domain.Common;
+using ClinicHub.Domain.Enums;
 
 namespace ClinicHub.Application.Features.DoctorDashboard.DTOs
 {
@@ -9,7 +10,7 @@ namespace ClinicHub.Application.Features.DoctorDashboard.DTOs
         public Guid? DoctorId { get; set; }
         public Guid? ClinicId { get; set; }
         public Guid? AppointmentId { get; set; }
-        public string AssessmentDate { get; set; } = DateTime.Today.ToString("yyyy-MM-dd");
+        public string AssessmentDate { get; set; } = EgyptTime.Today.ToString("yyyy-MM-dd");
 
         // PERSONAL HISTORY
         public string PatientName { get; set; } = string.Empty;

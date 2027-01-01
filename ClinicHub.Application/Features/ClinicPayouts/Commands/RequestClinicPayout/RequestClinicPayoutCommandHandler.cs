@@ -1,3 +1,4 @@
+using ClinicHub.Domain.Common;
 using ClinicHub.Application.Common.Exceptions;
 using ClinicHub.Application.Common.Interfaces;
 using ClinicHub.Application.Common.Options;
@@ -60,7 +61,7 @@ public class RequestClinicPayoutCommandHandler
         if (netAmount <= 0)
             throw new BadRequestException("صافي المبلغ بعد خصم رسوم التحويل الفوري يجب أن يكون أكبر من صفر.");
 
-        var now = DateTime.Now;
+        var now = EgyptTime.Now;
         var availableBalance = await _unitOfWork.GetRepository<ClinicLedgerEntry, Guid>()
             .GetAllAsync(e => e.ClinicId == clinicId && e.Status == LedgerEntryStatus.Available && e.AvailableAt <= now)
             .SumAsync(e => (decimal?)e.Amount, cancellationToken) ?? 0m;
@@ -69,7 +70,7 @@ public class RequestClinicPayoutCommandHandler
             throw new BadRequestException("الرصيد المتاح غير كافٍ لإتمام طلب السحب.");
 
         var prefix = request.PayoutType == PayoutType.Instant ? "INST" : "REQ";
-        var today = DateTime.Now.Date;
+        var today = EgyptTime.Now.Date;
         var sequence = await _unitOfWork.GetRepository<PayoutBatch, Guid>()
             .GetAllAsync(b => b.CreatedAt >= today)
             .CountAsync(cancellationToken) + 1;

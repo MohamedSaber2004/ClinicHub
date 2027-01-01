@@ -1,3 +1,4 @@
+using ClinicHub.Domain.Common;
 using ClinicHub.Application.Common.Exceptions;
 using ClinicHub.Application.Common.Interfaces;
 using ClinicHub.Application.Features.AdminPayments;
@@ -55,7 +56,7 @@ public static class AdsOrderProcessor
             var activeAdsCount = await unitOfWork.GetRepository<Advertisement, Guid>()
                 .GetAllAsync(a => a.ClinicId == clinicId
                                   && a.Status == AdvertisementStatus.Active
-                                  && a.EndDate > DateTime.Now)
+                                  && a.EndDate > EgyptTime.Now)
                 .CountAsync(cancellationToken);
 
             if (activeAdsCount >= package.MaxAds)
@@ -114,8 +115,8 @@ public static class AdsOrderProcessor
             AmountPaid = amount,
             Currency = "EGP",
             Status = AdvertisementStatus.PendingPayment,
-            StartDate = DateTime.Now,
-            EndDate = DateTime.Now.AddDays(durationDays),
+            StartDate = EgyptTime.Now,
+            EndDate = EgyptTime.Now.AddDays(durationDays),
             ImageUrl = logoImageUrl
         };
         await unitOfWork.GetRepository<Advertisement, Guid>().AddAsync(advertisement);

@@ -1,3 +1,4 @@
+using ClinicHub.Domain.Common;
 using ClinicHub.Application.Common.Options;
 using ClinicHub.Application.Features.AdminPayouts.DTOs;
 using ClinicHub.Domain.Entities;
@@ -36,7 +37,7 @@ public class GetPayoutPreviewQueryHandler
         if (minimum < _payoutSettings.MinimumTransactionAmount)
             minimum = _payoutSettings.MinimumTransactionAmount;
 
-        var now = DateTime.Now;
+        var now = EgyptTime.Now;
 
         var balances = await _unitOfWork.GetRepository<ClinicLedgerEntry, Guid>()
             .GetAllAsync(e => e.Status == LedgerEntryStatus.Available && e.AvailableAt <= now)

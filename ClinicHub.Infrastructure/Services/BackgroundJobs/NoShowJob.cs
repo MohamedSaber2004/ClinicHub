@@ -1,3 +1,4 @@
+using ClinicHub.Domain.Common;
 using ClinicHub.Application.Common.Interfaces;
 using ClinicHub.Domain.Entities;
 using ClinicHub.Domain.Enums;
@@ -38,7 +39,7 @@ public class NoShowJob
             return;
 
         var deadline = appointment.AppointmentDate.Add(appointment.EndTime).Add(GracePeriod);
-        if (DateTime.Now < deadline)
+        if (EgyptTime.Now < deadline)
             return;
 
         appointment.MarkNoShow();

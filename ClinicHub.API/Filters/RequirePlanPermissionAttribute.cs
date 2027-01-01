@@ -1,4 +1,5 @@
-﻿using ClinicHub.Application.Common.Interfaces;
+using ClinicHub.Domain.Common;
+using ClinicHub.Application.Common.Interfaces;
 using ClinicHub.Application.Common.Models;
 using ClinicHub.Application.Localization;
 using ClinicHub.Domain.Entities;
@@ -42,7 +43,7 @@ namespace ClinicHub.API.Filters
             var subscription = await unitOfWork.GetRepository<Subscription, Guid>()
                 .GetAllAsync(s => s.ClinicId == clinicId
                     && s.Status == SubscriptionStatus.Active
-                    && s.EndDate > DateTime.Now)
+                    && s.EndDate > EgyptTime.Now)
                 .Include(s => s.Plan)
                     .ThenInclude(p => p!.Permissions)
                 .FirstOrDefaultAsync();

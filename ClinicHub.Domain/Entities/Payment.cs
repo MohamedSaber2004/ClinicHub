@@ -1,4 +1,4 @@
-﻿using ClinicHub.Domain.Common;
+using ClinicHub.Domain.Common;
 using ClinicHub.Domain.Common.Interfaces;
 using ClinicHub.Domain.Enums;
 
@@ -57,7 +57,7 @@ public class Payment : BaseEntity<Guid>, IClinicScopedEntity
         Amount = amount;
         Currency = currency ?? "EGP";
         Code = "#P-" + Guid.NewGuid().ToString("N")[..6].ToUpper();
-        RefNumber = $"PM-{DateTime.Now.Year}-{Guid.NewGuid().ToString("N")[..6].ToUpper()}";
+        RefNumber = $"PM-{EgyptTime.Now.Year}-{Guid.NewGuid().ToString("N")[..6].ToUpper()}";
     }
 
     public void LinkToSubscription(Guid subscriptionId)
@@ -108,7 +108,7 @@ public class Payment : BaseEntity<Guid>, IClinicScopedEntity
         PaymobTransactionId = transactionId;
         TransactionId = transactionId;
         PaymentMethod = method;
-        PaidAt = DateTime.Now;
+        PaidAt = EgyptTime.Now;
         Status = PaymentStatus.Paid;
         FailureReason = null;
     }
@@ -117,7 +117,7 @@ public class Payment : BaseEntity<Guid>, IClinicScopedEntity
     {
         TransactionId = reference;
         PaymentMethod = method;
-        PaidAt = DateTime.Now;
+        PaidAt = EgyptTime.Now;
         Status = PaymentStatus.Paid;
         FailureReason = null;
     }
@@ -131,7 +131,7 @@ public class Payment : BaseEntity<Guid>, IClinicScopedEntity
     public void MarkAsRefunded(string? reason = null)
     {
         Status = PaymentStatus.Refunded;
-        RefundedAt = DateTime.Now;
+        RefundedAt = EgyptTime.Now;
         RefundReason = reason;
         PaidAt = null;
         PaymentMethod = null;
@@ -147,7 +147,7 @@ public class Payment : BaseEntity<Guid>, IClinicScopedEntity
         RefundAmount = amount;
         RefundAttemptCount = 0;
         RefundFailureReason = null;
-        RefundRequestedAt = DateTime.Now;
+        RefundRequestedAt = EgyptTime.Now;
         RefundReason = reason;
     }
 
@@ -162,7 +162,7 @@ public class Payment : BaseEntity<Guid>, IClinicScopedEntity
 
         RefundStatus = PaymentRefundStatus.Processing;
         RefundAttemptCount++;
-        RefundRequestedAt = DateTime.Now;
+        RefundRequestedAt = EgyptTime.Now;
         return true;
     }
 
@@ -171,7 +171,7 @@ public class Payment : BaseEntity<Guid>, IClinicScopedEntity
         RefundedAmount += amount;
         RefundId = refundId;
         RefundStatus = PaymentRefundStatus.Completed;
-        RefundedAt = DateTime.Now;
+        RefundedAt = EgyptTime.Now;
         RefundFailureReason = null;
         // PaidAt and PaymentMethod are intentionally preserved for audit.
         Status = RefundedAmount >= Amount

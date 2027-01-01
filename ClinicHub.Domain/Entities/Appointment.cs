@@ -1,4 +1,4 @@
-﻿using ClinicHub.Domain.Common;
+using ClinicHub.Domain.Common;
 using ClinicHub.Domain.Common.Interfaces;
 using ClinicHub.Domain.Enums;
 
@@ -106,7 +106,7 @@ namespace ClinicHub.Domain.Entities
         public void CheckIn()
         {
             Status = AppointmentStatus.Confirmed;
-            CheckedInAt = DateTime.Now;
+            CheckedInAt = EgyptTime.Now;
             ExpiresAt = null;
         }
 

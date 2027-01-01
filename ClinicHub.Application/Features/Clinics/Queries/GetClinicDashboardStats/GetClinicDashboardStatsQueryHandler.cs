@@ -1,3 +1,4 @@
+using ClinicHub.Domain.Common;
 using ClinicHub.Application.Common;
 using ClinicHub.Application.Common.Exceptions;
 using ClinicHub.Application.Common.Interfaces;
@@ -36,7 +37,7 @@ namespace ClinicHub.Application.Features.Clinics.Queries.GetClinicDashboardStats
             if (!clinicId.HasValue)
                 throw new ForbiddenException(LocalizationKeys.ClinicMessages.ClinicNotFound.Value);
 
-            var now = DateTime.Now;
+            var now = EgyptTime.Now;
             var todayStart = now.Date;
             var todayEnd = todayStart.AddDays(1);
 

@@ -1,3 +1,4 @@
+using ClinicHub.Domain.Common;
 using ClinicHub.Application.Common.Interfaces;
 using ClinicHub.Application.Features.StaffDashboard.DTOs;
 using ClinicHub.Domain.Enums;
@@ -32,7 +33,7 @@ namespace ClinicHub.Application.Features.StaffDashboard.Queries.GetStaffDoctorSc
             if (doctor == null)
                 return new DoctorScheduleDto();
 
-            var targetDate = (request.Date ?? DateTime.Today).Date;
+            var targetDate = (request.Date ?? EgyptTime.Today).Date;
             var todayEnd = targetDate.AddDays(1);
 
             var appointments = await _unitOfWork.AppointmentRepository

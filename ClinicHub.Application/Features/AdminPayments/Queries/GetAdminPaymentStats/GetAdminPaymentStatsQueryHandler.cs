@@ -1,4 +1,5 @@
-﻿using ClinicHub.Application.Common;
+using ClinicHub.Domain.Common;
+using ClinicHub.Application.Common;
 using ClinicHub.Application.Features.AdminPayments.DTOs;
 using ClinicHub.Domain.Entities;
 using ClinicHub.Domain.Enums;
@@ -32,7 +33,7 @@ public class GetAdminPaymentStatsQueryHandler : IRequestHandler<GetAdminPaymentS
         if (request.ToDate.HasValue)
             query = query.Where(p => p.PaidAt.HasValue && p.PaidAt.Value.Date <= request.ToDate.Value.Date);
 
-        var today = DateTime.Now.Date;
+        var today = EgyptTime.Now.Date;
 
         // PartiallyRefunded payments are real revenue, net of the refunded amount.
         var todayRevenue = await query

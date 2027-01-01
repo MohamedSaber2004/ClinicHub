@@ -1,4 +1,5 @@
-﻿using ClinicHub.Application.Common;
+using ClinicHub.Domain.Common;
+using ClinicHub.Application.Common;
 using ClinicHub.Application.Common.Interfaces;
 using ClinicHub.Domain.Entities;
 using ClinicHub.Domain.Enums;
@@ -134,7 +135,7 @@ public class ConfirmPaymentWebhookCommandHandler : IRequestHandler<ConfirmPaymen
 
                 if (advertisement != null && advertisement.Status == AdvertisementStatus.PendingPayment)
                 {
-                    advertisement.Activate(DateTime.Now, advertisement.DurationDays);
+                    advertisement.Activate(EgyptTime.Now, advertisement.DurationDays);
                     _unitOfWork.GetRepository<Advertisement, Guid>().Update(advertisement);
                     await _jobScheduler.ScheduleAdExpirationAsync(advertisement.Id, advertisement.EndDate);
                 }

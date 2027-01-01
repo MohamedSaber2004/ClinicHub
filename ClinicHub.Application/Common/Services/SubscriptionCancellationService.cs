@@ -1,3 +1,4 @@
+using ClinicHub.Domain.Common;
 using ClinicHub.Application.Common.Exceptions;
 using ClinicHub.Application.Common.Interfaces;
 using ClinicHub.Application.Features.Subscriptions.DTOs;
@@ -67,7 +68,7 @@ public class SubscriptionCancellationService : ISubscriptionCancellationService
         if (subscription.Status != SubscriptionStatus.Active)
             throw new BadRequestException(LocalizationKeys.SubscriptionMessages.AlreadyCancelled.Value);
 
-        if (subscription.EndDate <= DateTime.Now)
+        if (subscription.EndDate <= EgyptTime.Now)
             throw new BadRequestException(LocalizationKeys.SubscriptionMessages.ExpiredCannotCancel.Value);
 
         var payment = subscription.Payment;
@@ -85,7 +86,7 @@ public class SubscriptionCancellationService : ISubscriptionCancellationService
         if (payment.RefundedAmount >= payment.Amount)
             throw new BadRequestException(LocalizationKeys.PaymentMessages.AlreadyRefunded.Value);
 
-        var now = DateTime.Now;
+        var now = EgyptTime.Now;
         var quote = SubscriptionRefundCalculator.Calculate(
             payment.Amount,
             payment.RefundedAmount,

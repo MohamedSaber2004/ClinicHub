@@ -1,3 +1,4 @@
+using ClinicHub.Domain.Common;
 using ClinicHub.Application.Common.Models;
 using ClinicHub.Application.Localization;
 using ClinicHub.Domain.Enums;
@@ -51,7 +52,7 @@ namespace ClinicHub.Application.Features.Auth.Commands.Signup
                 }).WithMessage(localizer[LocalizationKeys.AuthMessages.PhoneNumberExistsBefore.Value]);
 
             RuleFor(x => x.BirthDate)
-                .Must(date => date == null || date <= DateTime.Today.AddYears(-15))
+                .Must(date => date == null || date <= EgyptTime.Today.AddYears(-15))
                 .WithMessage(localizer[LocalizationKeys.ValidationMessages.MinAge.Value]);
 
             RuleFor(x => x.Gender)

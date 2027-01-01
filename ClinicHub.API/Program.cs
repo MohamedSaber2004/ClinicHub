@@ -1,3 +1,4 @@
+using ClinicHub.Domain.Common;
 using Asp.Versioning;
 using Asp.Versioning.ApiExplorer;
 using AspNetCoreRateLimit;
@@ -66,7 +67,7 @@ namespace ClinicHub.API
                     .ReadFrom.Configuration(builder.Configuration)
                     .CreateBootstrapLogger();
 
-                Log.Information("ClinicHub API is starting up and connecting to Seq at {Time}", DateTime.Now);
+                Log.Information("ClinicHub API is starting up and connecting to Seq at {Time}", EgyptTime.Now);
 
                 builder.Host.UseSerilog();
 

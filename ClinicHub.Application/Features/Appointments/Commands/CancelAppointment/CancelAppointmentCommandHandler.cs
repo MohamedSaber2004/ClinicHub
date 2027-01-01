@@ -1,3 +1,4 @@
+using ClinicHub.Domain.Common;
 using ClinicHub.Application.Common.Exceptions;
 using ClinicHub.Application.Common.Interfaces;
 using ClinicHub.Application.Localization;
@@ -68,7 +69,7 @@ namespace ClinicHub.Application.Features.Appointments.Commands.CancelAppointment
                 if (payment is null || payment.Status != PaymentStatus.Paid)
                 {
                     var cancelDeadline = appointment.CreatedAt.AddMinutes(bookingConfig.CancellationWindowMinutes);
-                    if (DateTime.Now > cancelDeadline)
+                    if (EgyptTime.Now > cancelDeadline)
                         throw new BadRequestException(LocalizationKeys.BookingMessages.CancellationWindowExpired.Value);
                 }
             }

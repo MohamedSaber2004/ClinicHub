@@ -18,10 +18,10 @@ namespace ClinicHub.Domain.Common
 
         /// <summary>
         /// Platform is timezone-free: all timestamps are plain server wall-clock
-        /// (<see cref="DateTime.Now"/>) with no conversions. The host clock is the
+        /// (<see cref="EgyptTime.Now"/>) with no conversions. The host clock is the
         /// single source of truth — no per-clinic or Cairo/UTC translation.
         /// </summary>
-        public static DateTime AppNow => DateTime.Now;
+        public static DateTime AppNow => EgyptTime.Now;
 
         public void Deactive()
         {

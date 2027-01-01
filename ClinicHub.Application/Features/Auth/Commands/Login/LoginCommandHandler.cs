@@ -1,4 +1,5 @@
-﻿using ClinicHub.Application.Common;
+using ClinicHub.Domain.Common;
+using ClinicHub.Application.Common;
 using ClinicHub.Application.Common.Exceptions;
 using ClinicHub.Application.Common.Interfaces;
 using ClinicHub.Application.Common.Options;
@@ -85,11 +86,11 @@ namespace ClinicHub.Application.Features.Auth.Commands.Login
             }
             var hasActiveSubscription = clinicId.HasValue
                 && await _unitOfWork.GetRepository<Subscription, Guid>()
-                    .ExistsAsync(s => s.ClinicId == clinicId.Value && s.Status == SubscriptionStatus.Active && s.EndDate > DateTime.Now, cancellationToken);
+                    .ExistsAsync(s => s.ClinicId == clinicId.Value && s.Status == SubscriptionStatus.Active && s.EndDate > EgyptTime.Now, cancellationToken);
             var accessToken = _jwtTokenService.GenerateAccessToken(user, roles, clinicId, hasActiveSubscription);
 
             var existingToken = await _unitOfWork.UserRefreshTokenRepository
-                .GetFirstAsync(x => x.UserId == user.Id && !x.IsRevoked && x.ExpiryDate > DateTime.Now, cancellationToken);
+                .GetFirstAsync(x => x.UserId == user.Id && !x.IsRevoked && x.ExpiryDate > EgyptTime.Now, cancellationToken);
 
             string refreshToken;
             if (existingToken != null)
@@ -99,14 +100,14 @@ namespace ClinicHub.Application.Features.Auth.Commands.Login
             else
             {
                 var expiredTokens = await _unitOfWork.UserRefreshTokenRepository
-                    .GetAllAsync(x => x.UserId == user.Id && (x.IsRevoked || x.ExpiryDate <= DateTime.Now))
+                    .GetAllAsync(x => x.UserId == user.Id && (x.IsRevoked || x.ExpiryDate <= EgyptTime.Now))
                     .ToListAsync(cancellationToken);
 
                 foreach (var token in expiredTokens)
                     token.Revoke();
 
                 refreshToken = _jwtTokenService.GenerateRefreshToken(user);
-                var userRefreshToken = UserRefreshToken.Create(user.Id, refreshToken, DateTime.Now.AddDays(_jwtSettings.RefreshTokenExpiryDays));
+                var userRefreshToken = UserRefreshToken.Create(user.Id, refreshToken, EgyptTime.Now.AddDays(_jwtSettings.RefreshTokenExpiryDays));
                 await _unitOfWork.UserRefreshTokenRepository.AddAsync(userRefreshToken);
                 await _unitOfWork.SaveChangesAsync();
             }

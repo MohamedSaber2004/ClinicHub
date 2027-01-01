@@ -1,4 +1,4 @@
-﻿using ClinicHub.Domain.Common;
+using ClinicHub.Domain.Common;
 using ClinicHub.Domain.Common.Interfaces;
 using ClinicHub.Domain.Enums;
 
@@ -19,7 +19,7 @@ namespace ClinicHub.Domain.Entities
         public Guid? AppointmentId { get; private set; }
         public Appointment? Appointment { get; private set; }
 
-        public DateTime AssessmentDate { get; private set; } = DateTime.Today;
+        public DateTime AssessmentDate { get; private set; } = EgyptTime.Today;
 
         // PERSONAL HISTORY
         public string PatientName { get; private set; } = string.Empty;

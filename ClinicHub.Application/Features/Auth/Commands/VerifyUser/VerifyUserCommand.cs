@@ -1,4 +1,5 @@
-﻿using ClinicHub.Application.Localization;
+using ClinicHub.Domain.Common;
+using ClinicHub.Application.Localization;
 using ClinicHub.Domain.Entities;
 using FluentValidation;
 using MediatR;
@@ -35,7 +36,7 @@ namespace ClinicHub.Application.Features.Auth.Commands.VerifyUser
                         context.AddFailure(nameof(x.Email), JsonLocalizationProvider.GetLocalizedString(localizer[LocalizationKeys.AuthMessages.UserNotFound.Value]));
                     } 
 
-                    if (user?.VerificationCode != x.Code || user.VerificationCodeExpiry < DateTime.Now)
+                    if (user?.VerificationCode != x.Code || user.VerificationCodeExpiry < EgyptTime.Now)
                     {
                         context.AddFailure(nameof(x.Code), JsonLocalizationProvider.GetLocalizedString(localizer[LocalizationKeys.AuthMessages.InvalidVerificationCode.Value]));
                     }

@@ -1,4 +1,5 @@
-﻿using ClinicHub.Application.Common.Interfaces;
+using ClinicHub.Domain.Common;
+using ClinicHub.Application.Common.Interfaces;
 using ClinicHub.Application.Features.DoctorDashboard.DTOs;
 using ClinicHub.Domain.Entities;
 using ClinicHub.Infrastructure.UnitOfWork.Interfaces;
@@ -41,7 +42,7 @@ namespace ClinicHub.Application.Features.DoctorDashboard.Commands.SavePatientAss
                     .FirstOrDefaultAsync(cancellationToken);
             }
 
-            DateTime parseDate(string? d) => DateTime.TryParse(d, out var val) ? val : DateTime.Today;
+            DateTime parseDate(string? d) => DateTime.TryParse(d, out var val) ? val : EgyptTime.Today;
             DateTime? parseNullableDate(string? d) => DateTime.TryParse(d, out var val) ? val : null;
 
             var assessmentDate = parseDate(request.Assessment.AssessmentDate);

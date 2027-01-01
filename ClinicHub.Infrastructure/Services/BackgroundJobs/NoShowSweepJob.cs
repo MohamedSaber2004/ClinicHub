@@ -1,3 +1,4 @@
+using ClinicHub.Domain.Common;
 using ClinicHub.Application.Common.Interfaces;
 using ClinicHub.Domain.Enums;
 using ClinicHub.Infrastructure.UnitOfWork.Interfaces;
@@ -23,7 +24,7 @@ public class NoShowSweepJob
         await using var scope = _serviceProvider.CreateAsyncScope();
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
         var fcmService = scope.ServiceProvider.GetRequiredService<IFcmService>();
-        var now = DateTime.Now;
+        var now = EgyptTime.Now;
 
         var candidates = await unitOfWork.AppointmentRepository
             .GetAllAsync(a => (a.Status == AppointmentStatus.Accepted || a.Status == AppointmentStatus.Confirmed)

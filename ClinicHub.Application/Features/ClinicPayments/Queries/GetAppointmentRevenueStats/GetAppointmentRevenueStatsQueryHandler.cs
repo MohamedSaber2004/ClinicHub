@@ -1,3 +1,4 @@
+using ClinicHub.Domain.Common;
 using ClinicHub.Application.Common;
 using ClinicHub.Application.Common.Interfaces;
 using ClinicHub.Application.Features.ClinicPayments.DTOs;
@@ -28,7 +29,7 @@ public class GetAppointmentRevenueStatsQueryHandler
         if (_currentUserService.CurrentClinicId is null)
             return stats;
 
-        var today = DateTime.Now.Date;
+        var today = EgyptTime.Now.Date;
         var monthStart = new DateTime(today.Year, today.Month, 1);
 
         var query = _unitOfWork.PaymentRepository

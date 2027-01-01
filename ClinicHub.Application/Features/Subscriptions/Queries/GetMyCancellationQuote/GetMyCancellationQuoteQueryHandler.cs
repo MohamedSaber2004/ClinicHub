@@ -1,3 +1,4 @@
+using ClinicHub.Domain.Common;
 using ClinicHub.Application.Common.Interfaces;
 using ClinicHub.Application.Features.Subscriptions.DTOs;
 using ClinicHub.Application.Features.Subscriptions.Services;
@@ -38,7 +39,7 @@ namespace ClinicHub.Application.Features.Subscriptions.Queries.GetMyCancellation
             if (subscription == null)
                 return Ineligible(null, LocalizationKeys.SubscriptionMessages.NoActiveSubscription.Value);
 
-            if (subscription.EndDate <= DateTime.Now)
+            if (subscription.EndDate <= EgyptTime.Now)
                 return Ineligible(subscription, LocalizationKeys.SubscriptionMessages.ExpiredCannotCancel.Value);
 
             var payment = subscription.Payment;
@@ -57,7 +58,7 @@ namespace ClinicHub.Application.Features.Subscriptions.Queries.GetMyCancellation
                 payment.RefundedAmount,
                 subscription.StartDate,
                 subscription.EndDate,
-                DateTime.Now);
+                EgyptTime.Now);
 
             return new SubscriptionCancellationQuoteDto
             {

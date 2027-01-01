@@ -1,3 +1,4 @@
+using ClinicHub.Domain.Common;
 namespace ClinicHub.Application.Features.Admin.Queries.Common
 {
     public enum GraphGranularity
@@ -23,7 +24,7 @@ namespace ClinicHub.Application.Features.Admin.Queries.Common
 
         public static (DateTime FromDate, DateTime ToDate) NormalizeRange(DateTime? fromDate, DateTime? toDate)
         {
-            var to = toDate?.Date ?? DateTime.Today;
+            var to = toDate?.Date ?? EgyptTime.Today;
             var from = fromDate?.Date ?? to.AddDays(-30);
 
             if (from > to)

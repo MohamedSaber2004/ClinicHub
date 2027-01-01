@@ -1,4 +1,5 @@
-﻿using ClinicHub.Domain.Enums;
+using ClinicHub.Domain.Common;
+using ClinicHub.Domain.Enums;
 using ClinicHub.Infrastructure.UnitOfWork.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -24,7 +25,7 @@ public class AbandonedPaymentJob
         await using var scope = _serviceProvider.CreateAsyncScope();
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
 
-        var cutoff = DateTime.Now.Add(-AbandonmentThreshold);
+        var cutoff = EgyptTime.Now.Add(-AbandonmentThreshold);
 
         var abandonedPayments = await unitOfWork.PaymentRepository
             .GetAllAsync(p => (p.Status == PaymentStatus.Pending || p.Status == PaymentStatus.Processing)
