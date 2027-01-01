@@ -1,4 +1,4 @@
-﻿using ClinicHub.Application.Common.Exceptions;
+using ClinicHub.Application.Common.Exceptions;
 using ClinicHub.Application.Common.Interfaces;
 using ClinicHub.Application.Features.AdminPayments;
 using ClinicHub.Application.Features.AdminPayments.DTOs;
@@ -47,6 +47,20 @@ public static class AdsOrderProcessor
             if (package.MaxAds > 0 && logoCount > package.MaxAds)
             {
                 throw new BadRequestException($"الباقة المختارة تسمح برفع حتى {package.MaxAds} شعارات/صور كحد أقصى.");
+            }
+        }
+
+        if (package.MaxAds > 0)
+        {
+            var activeAdsCount = await unitOfWork.GetRepository<Advertisement, Guid>()
+                .GetAllAsync(a => a.ClinicId == clinicId
+                                  && a.Status == AdvertisementStatus.Active
+                                  && a.EndDate > DateTime.Now)
+                .CountAsync(cancellationToken);
+
+            if (activeAdsCount >= package.MaxAds)
+            {
+                throw new BadRequestException($"لقد وصلت إلى الحد الأقصى للإعلانات النشطة ({package.MaxAds}) في هذه الباقة.");
             }
         }
 
