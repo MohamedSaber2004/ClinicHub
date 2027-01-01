@@ -15,15 +15,20 @@ namespace ClinicHub.Application.Features.Availability
     {
         public static bool IsWithinClinicSchedule(Clinic? clinic, DayOfWeek dayOfWeek, TimeSpan startTime, TimeSpan endTime)
         {
-            if (clinic?.WorkingHoursStart is null || clinic.WorkingHoursEnd is null)
+            if (clinic is null)
                 return true;
 
             var workingDays = ParseWorkingDays(clinic.WorkingDays);
             if (workingDays.Count > 0 && !workingDays.Contains(dayOfWeek))
                 return false;
 
-            return TimeOnly.FromTimeSpan(startTime) >= clinic.WorkingHoursStart.Value
-                && TimeOnly.FromTimeSpan(endTime) <= clinic.WorkingHoursEnd.Value;
+            if (clinic.WorkingHoursStart is not null && TimeOnly.FromTimeSpan(startTime) < clinic.WorkingHoursStart.Value)
+                return false;
+
+            if (clinic.WorkingHoursEnd is not null && TimeOnly.FromTimeSpan(endTime) > clinic.WorkingHoursEnd.Value)
+                return false;
+
+            return true;
         }
 
         public static HashSet<DayOfWeek> ParseWorkingDays(string? workingDays)

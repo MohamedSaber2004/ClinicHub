@@ -1,6 +1,7 @@
 using AutoMapper;
 using ClinicHub.Application.Common.Exceptions;
 using ClinicHub.Application.Common.Interfaces;
+using ClinicHub.Application.Features.Availability;
 using ClinicHub.Application.Features.Availability.DTOs;
 using ClinicHub.Application.Localization;
 using ClinicHub.Domain.Entities;
@@ -33,6 +34,15 @@ namespace ClinicHub.Application.Features.DoctorDashboard.Availability.Commands.R
 
             if (doctor.ClinicId == null)
                 throw new BadRequestException(LocalizationKeys.AvailabilityMessages.DoctorNotAssignedToClinic.Value);
+
+            var clinic = await _unitOfWork.ClinicRepository.GetByIdAsync(doctor.ClinicId.Value);
+            foreach (var input in request.Days)
+            {
+                if (!ClinicScheduleGuard.IsWithinClinicSchedule(clinic, input.DayOfWeek, input.StartTime, input.EndTime))
+                {
+                    throw new BadRequestException($"أوقات عمل الطبيب ليوم {input.DayOfWeek} خارج أوقات عمل العيادة.");
+                }
+            }
 
             var createdBy = _currentUserService.UserId.ToString();
 
