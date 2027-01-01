@@ -1,4 +1,4 @@
-﻿using ClinicHub.Domain.Common;
+using ClinicHub.Domain.Common;
 using ClinicHub.Domain.Enums;
 
 namespace ClinicHub.Domain.Entities
@@ -43,7 +43,7 @@ namespace ClinicHub.Domain.Entities
             if (!IsRead)
             {
                 IsRead = true;
-                ReadAt = DateTime.Now;
+                ReadAt = EgyptTime.Now;
                 Status = MessageStatus.Read;
             }
         }
@@ -73,7 +73,7 @@ namespace ClinicHub.Domain.Entities
         {
             Content = newContent;
             IsEdited = true;
-            EditedAt = DateTime.Now;
+            EditedAt = EgyptTime.Now;
         }
 
         public void AddReaction(MessageReaction reaction)

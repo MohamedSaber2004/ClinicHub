@@ -1,4 +1,5 @@
-﻿using ClinicHub.Application.Features.Ads.DTOs;
+using ClinicHub.Domain.Common;
+using ClinicHub.Application.Features.Ads.DTOs;
 using ClinicHub.Domain.Entities;
 using ClinicHub.Domain.Enums;
 using ClinicHub.Infrastructure.UnitOfWork.Interfaces;
@@ -18,7 +19,7 @@ public class GetActiveAdsPublicQueryHandler : IRequestHandler<GetActiveAdsPublic
 
     public async Task<List<PublicAdDto>> Handle(GetActiveAdsPublicQuery request, CancellationToken cancellationToken)
     {
-        var now = DateTime.Now;
+        var now = EgyptTime.Now;
 
         return await _unitOfWork.GetRepository<Advertisement, Guid>()
             .GetAllAsync(a => a.Status == AdvertisementStatus.Active && a.EndDate >= now)

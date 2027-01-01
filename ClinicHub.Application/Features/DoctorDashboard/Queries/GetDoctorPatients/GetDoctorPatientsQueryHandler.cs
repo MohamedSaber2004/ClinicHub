@@ -1,3 +1,4 @@
+using ClinicHub.Domain.Common;
 using AutoMapper;
 using ClinicHub.Application.Common.Interfaces;
 using ClinicHub.Application.Common.Models;
@@ -61,7 +62,7 @@ namespace ClinicHub.Application.Features.DoctorDashboard.Queries.GetDoctorPatien
                 UserId = p.UserId,
                 FullName = p.FullName,
                 PhoneNumber = p.PhoneNumber,
-                Age = p.BirthDate.HasValue ? (int?)(DateTime.Today.Year - p.BirthDate.Value.Year) : null,
+                Age = p.BirthDate.HasValue ? (int?)(EgyptTime.Today.Year - p.BirthDate.Value.Year) : null,
                 Gender = p.Gender,
                 TotalVisits = p.TotalVisits,
                 LastVisitDate = p.LastVisitDate

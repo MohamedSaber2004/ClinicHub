@@ -1,4 +1,5 @@
-﻿using AutoMapper;
+using ClinicHub.Domain.Common;
+using AutoMapper;
 using ClinicHub.Application.Common.Exceptions;
 using ClinicHub.Application.Common.Interfaces;
 using ClinicHub.Application.Features.Clinics.DTOs;
@@ -49,7 +50,7 @@ namespace ClinicHub.Application.Features.Clinics.Commands.DeactivateClinic
                 {
                     adminUser.IsDeleted = true;
                     adminUser.IsActive = false;
-                    adminUser.DeletedAt = DateTime.Now;
+                    adminUser.DeletedAt = EgyptTime.Now;
                     await _userManager.UpdateAsync(adminUser);
                 }
             }

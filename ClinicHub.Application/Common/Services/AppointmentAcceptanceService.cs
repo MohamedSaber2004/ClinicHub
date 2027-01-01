@@ -91,12 +91,17 @@ public class AppointmentAcceptanceService : IAppointmentAcceptanceService
         else
         {
             // Refresh an earlier unpaid checkout (e.g. a leftover pre-accept payment record).
+            // The amount must be re-synced too: the clinic fee may have changed since that row was created.
             existingPayment.PaymobOrderId = checkout.OrderId;
+            existingPayment.RefreshChargedAmount(amount, currency);
             existingPayment.MarkAsProcessing(checkout.RedirectUrl, dbMethod);
         }
         appointment.Accept();
 
         await _unitOfWork.SaveChangesAsync();
+
+        // Auto-expire at start time if the patient still hasn't paid (frees the slot immediately).
+        await _jobScheduler.ScheduleUnpaidAppointmentExpirationAsync(appointment.Id, appointment.AppointmentDate.Add(appointment.StartTime));
 
         // Auto-mark as no-show after the appointment ends (plus a grace period) if never attended.
         await _jobScheduler.ScheduleNoShowMarkingAsync(appointment.Id, appointment.AppointmentDate.Add(appointment.EndTime).AddMinutes(30));

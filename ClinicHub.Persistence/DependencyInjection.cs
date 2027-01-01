@@ -1,5 +1,6 @@
 using ClinicHub.Application.Common.Interfaces;
 using ClinicHub.Domain.Entities;
+using ClinicHub.Persistence.Interceptors;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -11,10 +12,13 @@ namespace ClinicHub.Persistence
     {
         public static IServiceCollection AddPersistenceServices(this IServiceCollection services, IConfiguration configuration)
         {
-            services.AddDbContext<ClinicHubContext>(options =>
+            services.AddScoped<RealtimeInvalidationInterceptor>();
+
+            services.AddDbContext<ClinicHubContext>((serviceProvider, options) =>
             {
-                options.UseNpgsql(configuration.GetConnectionString("CareClinicHubDb"),
+                options.UseSqlServer(configuration.GetConnectionString("CareClinicHubDb"),
                     x => x.UseNetTopologySuite());
+                options.AddInterceptors(serviceProvider.GetRequiredService<RealtimeInvalidationInterceptor>());
             });
 
             services.AddScoped<IClinicHubContext>(provider => provider.GetRequiredService<ClinicHubContext>());

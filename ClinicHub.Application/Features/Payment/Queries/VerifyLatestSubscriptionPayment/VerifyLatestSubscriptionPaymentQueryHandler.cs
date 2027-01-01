@@ -1,3 +1,4 @@
+using ClinicHub.Domain.Common;
 using ClinicHub.Application.Common.Exceptions;
 using ClinicHub.Application.Common.Interfaces;
 using ClinicHub.Application.Features.Payment.DTOs;
@@ -39,7 +40,7 @@ public class VerifyLatestSubscriptionPaymentQueryHandler
 
         // Report the clinic's current active subscription (if any) regardless of payment state.
         var activeSub = await _unitOfWork.GetRepository<Subscription, Guid>()
-            .GetAllAsync(s => s.ClinicId == clinicId.Value && s.Status == SubscriptionStatus.Active && s.EndDate > DateTime.Now)
+            .GetAllAsync(s => s.ClinicId == clinicId.Value && s.Status == SubscriptionStatus.Active && s.EndDate > EgyptTime.Now)
             .OrderByDescending(s => s.EndDate)
             .FirstOrDefaultAsync(cancellationToken);
 
@@ -56,7 +57,7 @@ public class VerifyLatestSubscriptionPaymentQueryHandler
         }
 
         // Latest subscription-type payment of this clinic (last 3 days, covers a full checkout session).
-        var since = DateTime.Now.AddDays(-3);
+        var since = EgyptTime.Now.AddDays(-3);
         var payment = await _unitOfWork.GetRepository<Domain.Entities.Payment, Guid>()
             .GetAllAsync(p => p.ClinicId == clinicId.Value
                            && p.Type == PaymentType.Subscription
@@ -97,7 +98,7 @@ public class VerifyLatestSubscriptionPaymentQueryHandler
 
         response.Status = "paid";
         response.SubscriptionActive = true;
-        response.EndDate = DateTime.Now.AddMonths(payment.SubscriptionPeriod == SubscriptionPlan.Yearly ? 12 : 1);
+        response.EndDate = EgyptTime.Now.AddMonths(payment.SubscriptionPeriod == SubscriptionPlan.Yearly ? 12 : 1);
 
         if (payment.PlanId.HasValue)
         {

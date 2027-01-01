@@ -1,4 +1,5 @@
-﻿using ClinicHub.Application.Common.Exceptions;
+using ClinicHub.Domain.Common;
+using ClinicHub.Application.Common.Exceptions;
 using ClinicHub.Application.Common.Interfaces;
 using ClinicHub.Application.Features.AdminPayments;
 using ClinicHub.Application.Features.AdminPayments.DTOs;
@@ -24,7 +25,8 @@ public static class AdsOrderProcessor
         string? logoImageUrl,
         string? returnUrl,
         string? paymentMethod,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        string? walletPhoneNumber = null)
     {
         var clinic = await unitOfWork.ClinicRepository.FindByKeyAsync(clinicId, cancellationToken);
         if (clinic == null)
@@ -39,6 +41,29 @@ public static class AdsOrderProcessor
 
         if (durationDays <= 0 || durationDays % package.DurationDays != 0)
             throw new BadRequestException(localizer[LocalizationKeys.AdsMessages.InvalidDuration.Value]);
+
+        if (!string.IsNullOrWhiteSpace(logoImageUrl))
+        {
+            var logoCount = logoImageUrl.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Length;
+            if (package.MaxAds > 0 && logoCount > package.MaxAds)
+            {
+                throw new BadRequestException($"الباقة المختارة تسمح برفع حتى {package.MaxAds} شعارات/صور كحد أقصى.");
+            }
+        }
+
+        if (package.MaxAds > 0)
+        {
+            var activeAdsCount = await unitOfWork.GetRepository<Advertisement, Guid>()
+                .GetAllAsync(a => a.ClinicId == clinicId
+                                  && a.Status == AdvertisementStatus.Active
+                                  && a.EndDate > EgyptTime.Now)
+                .CountAsync(cancellationToken);
+
+            if (activeAdsCount >= package.MaxAds)
+            {
+                throw new BadRequestException($"لقد وصلت إلى الحد الأقصى للإعلانات النشطة ({package.MaxAds}) في هذه الباقة.");
+            }
+        }
 
         if (!await IsEligibleForAdsAsync(unitOfWork, clinicId, cancellationToken))
             throw new ForbiddenException(localizer[LocalizationKeys.PaymentMessages.AdsNotEligible.Value]);
@@ -78,7 +103,8 @@ public static class AdsOrderProcessor
         }
         else
         {
-            payResult = await paymobService.InitiateWalletPaymentAsync(amount, "EGP", billing, billing.PhoneNumber, cancellationToken, returnUrl);
+            var walletNumber = !string.IsNullOrWhiteSpace(walletPhoneNumber) ? walletPhoneNumber : billing.PhoneNumber;
+            payResult = await paymobService.InitiateWalletPaymentAsync(amount, "EGP", billing, walletNumber, cancellationToken, returnUrl);
         }
 
         var advertisement = new Advertisement
@@ -89,8 +115,8 @@ public static class AdsOrderProcessor
             AmountPaid = amount,
             Currency = "EGP",
             Status = AdvertisementStatus.PendingPayment,
-            StartDate = DateTime.Now,
-            EndDate = DateTime.Now.AddDays(durationDays),
+            StartDate = EgyptTime.Now,
+            EndDate = EgyptTime.Now.AddDays(durationDays),
             ImageUrl = logoImageUrl
         };
         await unitOfWork.GetRepository<Advertisement, Guid>().AddAsync(advertisement);

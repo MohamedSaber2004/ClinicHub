@@ -1,3 +1,4 @@
+using ClinicHub.Domain.Common;
 using ClinicHub.Application.Common.Interfaces;
 using ClinicHub.Application.Features.StaffDashboard.DTOs;
 using ClinicHub.Domain.Entities;
@@ -38,7 +39,7 @@ namespace ClinicHub.Application.Features.StaffDashboard.Commands.RegisterWalkInP
             if (existingUser == null)
             {
                 var birthDate = request.Age.HasValue
-                    ? (DateTime?)new DateTime(DateTime.Today.Year - request.Age.Value, 1, 1)
+                    ? (DateTime?)new DateTime(EgyptTime.Today.Year - request.Age.Value, 1, 1)
                     : null;
 
                 user = ApplicationUser.Create(
@@ -84,7 +85,7 @@ namespace ClinicHub.Application.Features.StaffDashboard.Commands.RegisterWalkInP
             await _unitOfWork.AppointmentRepository.AddAsync(appointment);
             await _unitOfWork.SaveChangesAsync();
 
-            var todayStart = DateTime.Today;
+            var todayStart = EgyptTime.Today;
             var todayEnd = todayStart.AddDays(1);
             var queueNumber = await _unitOfWork.AppointmentRepository
                 .GetAllAsync(a => a.ClinicId == clinicId && !a.IsDeleted

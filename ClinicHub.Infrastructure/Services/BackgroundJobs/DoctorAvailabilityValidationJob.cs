@@ -1,3 +1,4 @@
+using ClinicHub.Domain.Common;
 using ClinicHub.Application.Common.Interfaces;
 using ClinicHub.Domain.Entities;
 using ClinicHub.Domain.Enums;
@@ -25,7 +26,7 @@ public class DoctorAvailabilityValidationJob
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
         var fcmService = scope.ServiceProvider.GetRequiredService<IFcmService>();
 
-        var now = DateTime.Now;
+        var now = EgyptTime.Now;
         var fromDate = now.Date;
         var toDate = fromDate.Add(AvailabilityValidation.ValidationHorizon);
 

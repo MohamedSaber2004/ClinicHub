@@ -1,3 +1,4 @@
+using ClinicHub.Domain.Common;
 using ClinicHub.Application.Common.Interfaces;
 using ClinicHub.Application.Common.Models;
 using ClinicHub.Application.Features.StaffDashboard.DTOs;
@@ -25,7 +26,7 @@ namespace ClinicHub.Application.Features.StaffDashboard.Queries.GetStaffQueue
             if (clinicId == null)
                 return new PagginatedResult<StaffQueueItemDto>(Array.Empty<StaffQueueItemDto>(), 0);
 
-            var todayStart = DateTime.Today;
+            var todayStart = EgyptTime.Today;
             var todayEnd = todayStart.AddDays(1);
 
             var baseQuery = _unitOfWork.AppointmentRepository

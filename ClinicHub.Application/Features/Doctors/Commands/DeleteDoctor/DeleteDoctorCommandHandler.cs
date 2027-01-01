@@ -1,4 +1,5 @@
-﻿using ClinicHub.Application.Common.Exceptions;
+using ClinicHub.Domain.Common;
+using ClinicHub.Application.Common.Exceptions;
 using ClinicHub.Application.Common.Interfaces;
 using ClinicHub.Application.Localization;
 using ClinicHub.Domain.Entities;
@@ -39,7 +40,7 @@ namespace ClinicHub.Application.Features.Doctors.Commands.DeleteDoctor
             {
                 user.IsDeleted = true;
                 user.IsActive = false;
-                user.DeletedAt = DateTime.Now;
+                user.DeletedAt = EgyptTime.Now;
                 await _userManager.UpdateAsync(user);
             }
 

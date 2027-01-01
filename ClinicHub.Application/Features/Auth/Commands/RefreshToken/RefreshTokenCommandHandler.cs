@@ -1,4 +1,5 @@
-﻿using ClinicHub.Application.Common.Exceptions;
+using ClinicHub.Domain.Common;
+using ClinicHub.Application.Common.Exceptions;
 using ClinicHub.Application.Common.Interfaces;
 using ClinicHub.Application.Features.Auth.DTOs;
 using ClinicHub.Application.Localization;
@@ -42,24 +43,42 @@ namespace ClinicHub.Application.Features.Auth.Commands.RefreshToken
                 .GetAllWithIncluding(t => t.Token == request.RefreshToken, t => t.User)
                 .FirstOrDefaultAsync(cancellationToken);
 
-            var user = tokenEntity!.User;
-            if (!user.IsActive)
+            if (tokenEntity?.User is null || !tokenEntity.IsValid)
+                throw new UnAuthorizedException(_localizer[LocalizationKeys.AuthMessages.RefreshTokenInvalid.Value]);
+
+            var user = tokenEntity.User;
+            if (user.IsDeleted || !user.IsActive)
                 throw new UnAuthorizedException(_localizer[LocalizationKeys.AuthMessages.AccountPendingApproval.Value]);
 
             tokenEntity.Revoke();
 
             var roles = await _userManager.GetRolesAsync(user);
-            var clinicId = await _unitOfWork.ClinicRepository
-                .GetAllAsync(c => c.ClinicAdminId == user.Id && !c.IsDeleted)
-                .Select(c => (Guid?)c.Id)
-                .FirstOrDefaultAsync(cancellationToken);
+            // Same 3-step clinic resolution as login: without it, refreshed tokens for
+            // staff/doctors lose the ClinicId claim and every clinic-scoped call 403s.
+            var clinicId = user.ClinicId;
+            if (!clinicId.HasValue)
+            {
+                clinicId = await _unitOfWork.ClinicRepository
+                    .GetAllAsync(c => c.ClinicAdminId == user.Id && !c.IsDeleted)
+                    .Select(c => (Guid?)c.Id)
+                    .FirstOrDefaultAsync(cancellationToken);
+            }
+
+            if (!clinicId.HasValue)
+            {
+                clinicId = await _unitOfWork.DoctorRepository
+                    .GetAllAsync(d => d.UserId == user.Id && d.ClinicId != null && !d.IsDeleted)
+                    .Select(d => (Guid?)d.ClinicId)
+                    .FirstOrDefaultAsync(cancellationToken);
+            }
+
             var hasActiveSubscription = clinicId.HasValue
                 && await _unitOfWork.GetRepository<Subscription, Guid>()
-                    .ExistsAsync(s => s.ClinicId == clinicId.Value && s.Status == SubscriptionStatus.Active && s.EndDate > DateTime.Now, cancellationToken);
+                    .ExistsAsync(s => s.ClinicId == clinicId.Value && s.Status == SubscriptionStatus.Active && s.EndDate > EgyptTime.Now, cancellationToken);
             var newAccessToken = _jwtTokenService.GenerateAccessToken(user, roles, clinicId, hasActiveSubscription);
             var newRefreshToken = _jwtTokenService.GenerateRefreshToken(user);
 
-            var newTokenEntity = UserRefreshToken.Create(user.Id, newRefreshToken, DateTime.Now.AddDays(_jwtSettings.RefreshTokenExpiryDays));
+            var newTokenEntity = UserRefreshToken.Create(user.Id, newRefreshToken, EgyptTime.Now.AddDays(_jwtSettings.RefreshTokenExpiryDays));
             await _unitOfWork.UserRefreshTokenRepository.AddAsync(newTokenEntity);
             await _unitOfWork.SaveChangesAsync();
 

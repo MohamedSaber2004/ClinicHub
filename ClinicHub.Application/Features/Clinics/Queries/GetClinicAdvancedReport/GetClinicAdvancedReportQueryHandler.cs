@@ -1,3 +1,4 @@
+using ClinicHub.Domain.Common;
 using ClinicHub.Application.Common.Interfaces;
 using ClinicHub.Application.Features.Clinics.DTOs;
 using ClinicHub.Domain.Enums;
@@ -28,7 +29,7 @@ namespace ClinicHub.Application.Features.Clinics.Queries.GetClinicAdvancedReport
             var requestedTo = request.To?.Date;
 
             var from = requestedFrom ?? DateTime.MinValue;
-            var toExclusive = (requestedTo ?? DateTime.Now).Date.AddDays(1);
+            var toExclusive = (requestedTo ?? EgyptTime.Now).Date.AddDays(1);
 
             var appointmentsQuery = _unitOfWork.AppointmentRepository
                 .GetAllAsync(a => a.ClinicId == clinicId && !a.IsDeleted
@@ -50,7 +51,7 @@ namespace ClinicHub.Application.Features.Clinics.Queries.GetClinicAdvancedReport
                 ? requestedFrom.Value
                 : totalAppointments > 0
                     ? await appointmentsQuery.MinAsync(a => a.AppointmentDate, cancellationToken)
-                    : DateTime.Now.Date;
+                    : EgyptTime.Now.Date;
 
             var revenueByDoctor = await (
                 from p in paymentsQuery
@@ -80,7 +81,7 @@ namespace ClinicHub.Application.Features.Clinics.Queries.GetClinicAdvancedReport
             return new ClinicAdvancedReportDto
             {
                 From = firstAppointmentDate,
-                To = requestedTo ?? DateTime.Now.Date,
+                To = requestedTo ?? EgyptTime.Now.Date,
                 TotalAppointments = totalAppointments,
                 TotalVisits = totalVisits,
                 CompletionRate = totalAppointments == 0 ? 0 : Math.Round(totalVisits * 100.0 / totalAppointments, 2),

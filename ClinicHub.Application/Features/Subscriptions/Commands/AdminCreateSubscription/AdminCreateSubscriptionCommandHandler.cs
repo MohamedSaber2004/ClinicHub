@@ -1,4 +1,5 @@
-﻿using AutoMapper;
+using ClinicHub.Domain.Common;
+using AutoMapper;
 using ClinicHub.Application.Common.Exceptions;
 using ClinicHub.Application.Common.Interfaces;
 using ClinicHub.Application.Features.AdminPayments;
@@ -38,9 +39,9 @@ namespace ClinicHub.Application.Features.Subscriptions.Commands.AdminCreateSubsc
             if (!plan.IsActive)
                 throw new NotFoundException(LocalizationKeys.PlanMessages.NotActive.Value);
 
-            var startDate = request.StartDate?.Date ?? DateTime.Now.Date;
+            var startDate = request.StartDate?.Date ?? EgyptTime.Now.Date;
             var amount = request.Amount ?? (request.Period == SubscriptionPlan.Yearly ? plan.PriceYearly : plan.PriceMonthly);
-            var now = DateTime.Now;
+            var now = EgyptTime.Now;
 
             var activeSubs = await _unitOfWork.GetRepository<Subscription, Guid>()
                 .GetAllAsync(s => s.ClinicId == request.ClinicId && s.Status == SubscriptionStatus.Active)

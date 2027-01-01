@@ -5,6 +5,7 @@ using ClinicHub.Application.Features.Admin.Commands.ApproveClinic;
 using ClinicHub.Application.Features.Admin.Commands.ApproveUserVerification;
 using ClinicHub.Application.Features.Admin.Commands.RejectClinic;
 using ClinicHub.Application.Features.Admin.Commands.RejectUserVerification;
+using ClinicHub.Application.Features.Admin.Commands.SendTestPushNotification;
 using ClinicHub.Application.Features.Admin.Queries.GetAdminDashboardStats;
 using ClinicHub.Application.Features.Admin.Queries.GetAppointmentsSummary;
 using ClinicHub.Application.Features.Admin.Queries.GetClinicAuditLogs;
@@ -145,6 +146,19 @@ namespace ClinicHub.API.Controllers.Version1
             return Ok(result);
         }
 
+        [HttpPost]
+        [Route(ApiRoutes.AdminDashboardExt.TestPush)]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> SendTestPush(Guid id, [FromBody] SendTestPushCommand command, CancellationToken ct)
+        {
+            command = command with { UserId = id };
+            var result = await _mediator.Send(command, ct);
+            return Ok(result);
+        }
+
         [HttpGet]
         [Route(ApiRoutes.AdminDashboard.ClinicsLookup)]
         [ProducesResponseType(StatusCodes.Status200OK)]
@@ -212,9 +226,12 @@ namespace ClinicHub.API.Controllers.Version1
         [Route(ApiRoutes.AdminDashboardExt.RevokeSubscription)]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        public async Task<IActionResult> RevokeSubscription(Guid id, CancellationToken ct)
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> RevokeSubscription(Guid id, [FromBody] RevokeSubscriptionCommand? command, CancellationToken ct)
         {
-            var result = await _mediator.Send(new RevokeSubscriptionCommand { SubscriptionId = id }, ct);
+            var request = command ?? new RevokeSubscriptionCommand();
+            request.SubscriptionId = id;
+            var result = await _mediator.Send(request, ct);
             return Ok(result);
         }
 

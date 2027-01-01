@@ -1,3 +1,4 @@
+using ClinicHub.Domain.Common;
 using ClinicHub.Application.Common.Interfaces;
 using ClinicHub.Domain.Entities;
 using ClinicHub.Domain.Enums;
@@ -70,7 +71,7 @@ namespace ClinicHub.Application.Common.Services
                 .GetAllWithIncluding(
                     s => s.ClinicId == clinicId
                         && s.Status == SubscriptionStatus.Active
-                        && s.EndDate > DateTime.Now,
+                        && s.EndDate > EgyptTime.Now,
                     s => s.Plan)
                 .FirstOrDefaultAsync(cancellationToken);
 

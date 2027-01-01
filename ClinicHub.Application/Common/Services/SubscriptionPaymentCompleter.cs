@@ -1,3 +1,4 @@
+using ClinicHub.Domain.Common;
 using ClinicHub.Application.Common.Interfaces;
 using ClinicHub.Domain.Entities;
 using ClinicHub.Domain.Enums;
@@ -55,7 +56,7 @@ public class SubscriptionPaymentCompleter : ISubscriptionPaymentCompleter
         }
 
         var period = payment.SubscriptionPeriod ?? SubscriptionPlan.Monthly;
-        var now = DateTime.Now;
+        var now = EgyptTime.Now;
         var endDate = period == SubscriptionPlan.Yearly ? now.AddYears(1) : now.AddMonths(1);
 
         var subscription = new Subscription

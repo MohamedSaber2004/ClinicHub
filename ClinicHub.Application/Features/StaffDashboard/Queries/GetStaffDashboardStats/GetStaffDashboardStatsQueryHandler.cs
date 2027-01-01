@@ -1,3 +1,4 @@
+using ClinicHub.Domain.Common;
 using ClinicHub.Application.Common.Interfaces;
 using ClinicHub.Application.Features.StaffDashboard.DTOs;
 using ClinicHub.Domain.Enums;
@@ -24,7 +25,7 @@ namespace ClinicHub.Application.Features.StaffDashboard.Queries.GetStaffDashboar
             if (clinicId == null)
                 return new StaffDashboardStatsDto();
 
-            var todayStart = DateTime.Today;
+            var todayStart = EgyptTime.Today;
             var todayEnd = todayStart.AddDays(1);
 
             var todayAppointments = _unitOfWork.AppointmentRepository

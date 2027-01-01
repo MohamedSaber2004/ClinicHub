@@ -1,3 +1,4 @@
+using ClinicHub.Domain.Common;
 using ClinicHub.Application.Common.Interfaces;
 using ClinicHub.Application.Features.Clinics.DTOs;
 using ClinicHub.Domain.Entities;
@@ -49,7 +50,7 @@ namespace ClinicHub.Application.Features.Clinics.Queries.GetClinicOperationalRep
 
             var clinicId = _currentUserService.CurrentClinicId.Value;
 
-            var today = DateTime.Now.Date;
+            var today = EgyptTime.Now.Date;
             var tomorrow = today.AddDays(1);
             var (from, to) = request.Period?.ToLower() switch
             {
