@@ -66,7 +66,7 @@ public class PaymobService : IPaymobService
         var amountCents = (int)Math.Round(amount * 100);
         var walletIntegrationId = ResolveIntegrationId(_settings.WalletIntegrationId, _settings.IntegrationId, nameof(PaymobSettings.WalletIntegrationId));
         var cardIntegrationId = ResolveIntegrationId(_settings.IntegrationId, _settings.WalletIntegrationId, nameof(PaymobSettings.IntegrationId));
-        var paymentMethods = new[] { cardIntegrationId, walletIntegrationId }.Distinct().ToArray();
+        var paymentMethods = new[] { walletIntegrationId };
 
         // 1. Try Intention API first (if wallet integration is supported by Intention microservice)
         try
@@ -267,7 +267,7 @@ public class PaymobService : IPaymobService
         var amountCents = (int)Math.Round(amount * 100);
         var cardIntegrationId = ResolveIntegrationId(_settings.IntegrationId, _settings.IntegrationId, nameof(PaymobSettings.IntegrationId));
         var walletIntegrationId = ResolveIntegrationId(_settings.WalletIntegrationId, _settings.IntegrationId, nameof(PaymobSettings.WalletIntegrationId));
-        var paymentMethods = new[] { cardIntegrationId, walletIntegrationId }.Distinct().ToArray();
+        var paymentMethods = new[] { cardIntegrationId };
 
         // Single API call: Create Intention (new unified flow)
         var (clientSecret, intentionId) = await CreateIntentionAsync(
@@ -326,7 +326,7 @@ public class PaymobService : IPaymobService
                 email = string.IsNullOrWhiteSpace(billing.Email)
                     ? "patient@clinichub.com"
                     : billing.Email,
-                phone_number = (string.IsNullOrWhiteSpace(billing.PhoneNumber)
+                phone_number = (!string.IsNullOrWhiteSpace(walletPhoneNumber)
                     ? walletPhoneNumber
                     : billing.PhoneNumber).ToPaymobFormat(),
                 apartment = string.IsNullOrWhiteSpace(billing.Apartment) ? "NA" : billing.Apartment,
