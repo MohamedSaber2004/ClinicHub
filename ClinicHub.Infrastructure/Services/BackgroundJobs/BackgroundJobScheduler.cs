@@ -29,6 +29,12 @@ public class BackgroundJobScheduler : IBackgroundJobScheduler
         return Task.CompletedTask;
     }
 
+    public Task ScheduleUnpaidAppointmentExpirationAsync(Guid appointmentId, DateTime expireAt)
+    {
+        BackgroundJob.Schedule<ExpireUnpaidAppointmentJob>(job => job.ExpireIfUnpaidAsync(appointmentId, CancellationToken.None), expireAt);
+        return Task.CompletedTask;
+    }
+
     public Task ScheduleRefundRetryAsync(Guid paymentId)
     {
         BackgroundJob.Schedule<RefundRetryJob>(job => job.RetryRefundAsync(paymentId, 1, CancellationToken.None), TimeSpan.FromHours(2));

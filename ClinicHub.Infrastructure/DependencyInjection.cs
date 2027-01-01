@@ -128,6 +128,7 @@ namespace ClinicHub.Infrastructure
             services.AddScoped<ClinicHub.Infrastructure.Services.BackgroundJobs.CancellationWindowJob>();
             services.AddScoped<ClinicHub.Infrastructure.Services.BackgroundJobs.ExpiryReminderJob>();
             services.AddScoped<ClinicHub.Infrastructure.Services.BackgroundJobs.NoShowJob>();
+            services.AddScoped<ClinicHub.Infrastructure.Services.BackgroundJobs.ExpireUnpaidAppointmentJob>();
             services.AddScoped<ClinicHub.Infrastructure.Services.BackgroundJobs.NoShowSweepJob>();
             services.AddScoped<ClinicHub.Infrastructure.Services.BackgroundJobs.RefundRetryJob>();
             services.AddScoped<ClinicHub.Infrastructure.Services.BackgroundJobs.PayoutExecutionJob>();

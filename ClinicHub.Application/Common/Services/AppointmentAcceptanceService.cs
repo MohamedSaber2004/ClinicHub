@@ -100,6 +100,9 @@ public class AppointmentAcceptanceService : IAppointmentAcceptanceService
 
         await _unitOfWork.SaveChangesAsync();
 
+        // Auto-expire at start time if the patient still hasn't paid (frees the slot immediately).
+        await _jobScheduler.ScheduleUnpaidAppointmentExpirationAsync(appointment.Id, appointment.AppointmentDate.Add(appointment.StartTime));
+
         // Auto-mark as no-show after the appointment ends (plus a grace period) if never attended.
         await _jobScheduler.ScheduleNoShowMarkingAsync(appointment.Id, appointment.AppointmentDate.Add(appointment.EndTime).AddMinutes(30));
 
