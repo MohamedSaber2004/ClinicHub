@@ -1,5 +1,6 @@
 using AutoMapper;
 using ClinicHub.Application.Common.Exceptions;
+using ClinicHub.Application.Features.Availability;
 using ClinicHub.Application.Features.Doctors.DTOs;
 using ClinicHub.Application.Localization;
 using ClinicHub.Domain.Entities;
@@ -33,6 +34,14 @@ namespace ClinicHub.Application.Features.Doctors.Commands.CreateDoctorWithAvaila
             var specializationExists = await _unitOfWork.SpecializationRepository.ExistsAsync(s => s.Id == request.SpecializationId, cancellationToken);
             if (!specializationExists)
                 throw new NotFoundException(LocalizationKeys.SpecializationMessages.NotFound.Value);
+
+            foreach (var av in request.Availabilities)
+            {
+                if (!ClinicScheduleGuard.IsWithinClinicSchedule(clinic, av.DayOfWeek, av.StartTime, av.EndTime))
+                {
+                    throw new BadRequestException($"أوقات عمل الطبيب ليوم {av.DayOfWeek} خارج أوقات عمل العيادة.");
+                }
+            }
 
             await _unitOfWork.BeginTransactionAsync();
 
