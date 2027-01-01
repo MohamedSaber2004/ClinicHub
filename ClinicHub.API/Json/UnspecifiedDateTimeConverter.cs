@@ -33,7 +33,7 @@ namespace ClinicHub.API.Json
         }
 
         public override void Write(Utf8JsonWriter writer, DateTime value, JsonSerializerOptions options)
-            => writer.WriteStringValue(new DateTime(value.Year, value.Month, value.Day, 0, 0, 0, DateTimeKind.Unspecified)
+            => writer.WriteStringValue(new DateTime(value.Year, value.Month, value.Day, value.Hour, value.Minute, value.Second, DateTimeKind.Unspecified)
                 .ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture));
     }
 
@@ -64,8 +64,9 @@ namespace ClinicHub.API.Json
             if (value is null)
                 writer.WriteNullValue();
             else
-                writer.WriteStringValue(new DateTime(value.Value.Year, value.Value.Month, value.Value.Day, 0, 0, 0,
-                    DateTimeKind.Unspecified).ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture));
+                writer.WriteStringValue(new DateTime(value.Value.Year, value.Value.Month, value.Value.Day,
+                    value.Value.Hour, value.Value.Minute, value.Value.Second, DateTimeKind.Unspecified)
+                    .ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture));
         }
     }
 }
