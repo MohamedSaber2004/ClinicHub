@@ -1,6 +1,7 @@
 using ClinicHub.Application.Common.Exceptions;
 using ClinicHub.Application.Common.Interfaces;
 using ClinicHub.Application.Localization;
+using ClinicHub.Domain.Common;
 using ClinicHub.Domain.Entities;
 using ClinicHub.Infrastructure.UnitOfWork.Interfaces;
 using MediatR;
@@ -98,6 +99,10 @@ namespace ClinicHub.Application.Features.Conversations.Commands.SendMessage
 
             // Real-time notifications
             var messageDto = _mapper.Map<MessageDto>(message);
+            // SaveChangesAsync hasn't run yet, so message.CreatedAt is still default (0001-01-01).
+            // Populate CreatedAt with the conversation's Egypt timestamp so Pusher and the response match the DB.
+            if (messageDto.CreatedAt == default)
+                messageDto.CreatedAt = conversation.LastMessageDate ?? EgyptTime.Now;
             
             // Populate nested ReplyToMessageDto if this was a reply
             if (repliedMessage != null)
