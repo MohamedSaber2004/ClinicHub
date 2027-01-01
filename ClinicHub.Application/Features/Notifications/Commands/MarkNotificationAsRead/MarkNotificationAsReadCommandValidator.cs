@@ -6,7 +6,7 @@ namespace ClinicHub.Application.Features.Notifications.Commands.MarkNotification
     {
         public MarkNotificationAsReadCommandValidator()
         {
-            RuleFor(x => x.Id).NotEmpty();
+            RuleFor(x => x.NotificationId).NotEmpty();
         }
     }
 }
