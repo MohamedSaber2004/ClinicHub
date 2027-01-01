@@ -22,6 +22,8 @@ namespace ClinicHub.API.Routes
             public const string UpdateLanguage = Base + "/auth/language/update";
             public const string Logout = Base + "/auth/logout";
             public const string RegisterFcmToken = Base + "/auth/fcm-token";
+            public const string UpdateDeviceToken = Base + "/auth/update-device-token";
+            public const string UnregisterDeviceToken = Base + "/auth/unregister-device-token";
             public const string SearchUsers = Base + "/auth/users/search";
         }
 
@@ -62,6 +64,11 @@ namespace ClinicHub.API.Routes
             public const string GetAllPagginated = Base + "/notifications/pagginated";
             public const string GetCount = Base + "/notifications/count";
             public const string MarkAsRead = Base + "/notifications/{id:guid}/read";
+        }
+
+        public static class Home
+        {
+            public const string Counters = Base + "/home/counters";
         }
 
         public static class Clinics
